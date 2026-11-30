@@ -1,5 +1,5 @@
 window.MULTI_ASSET_SOURCE_DATA = {
-  "generatedAt": "2026-11-29T03:55:36.060Z",
+  "generatedAt": "2026-11-30T04:30:03.418Z",
   "baseMonth": "2006-01",
   "dates": [
     "2006-01",
@@ -27278,7 +27278,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       4625.09,
       4357.62,
       3985.5,
-      4063.06
+      4098.18
     ],
     "equity_apple": [
       2.696786,
@@ -33572,7 +33572,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       ],
       [
         4005.94,
-        4063.06,
+        4098.18,
         3877.82,
         4136.8
       ]
