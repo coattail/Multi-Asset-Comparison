@@ -1,5 +1,5 @@
 window.MULTI_ASSET_SOURCE_DATA = {
-  "generatedAt": "2026-12-15T17:01:59.346Z",
+  "generatedAt": "2026-12-16T06:24:43.354Z",
   "baseMonth": "2006-01",
   "dates": [
     "2006-01",
@@ -290,7 +290,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "中原6城",
       "source": "中原地产",
       "unit": "指数",
-      "availableRange": "2008-01:2026-10"
+      "availableRange": "2008-01:2026-11"
     },
     {
       "id": "cn_centaline_city_3",
@@ -304,7 +304,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "中原6城",
       "source": "中原地产",
       "unit": "指数",
-      "availableRange": "2008-01:2026-10"
+      "availableRange": "2008-01:2026-11"
     },
     {
       "id": "cn_centaline_city_4",
@@ -318,7 +318,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "中原6城",
       "source": "中原地产",
       "unit": "指数",
-      "availableRange": "2008-01:2026-10"
+      "availableRange": "2008-01:2026-11"
     },
     {
       "id": "cn_centaline_city_5",
@@ -332,7 +332,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "中原6城",
       "source": "中原地产",
       "unit": "指数",
-      "availableRange": "2008-01:2026-10"
+      "availableRange": "2008-01:2026-11"
     },
     {
       "id": "cn_centaline_city_6",
@@ -346,7 +346,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "中原6城",
       "source": "中原地产",
       "unit": "指数",
-      "availableRange": "2008-01:2026-10"
+      "availableRange": "2008-01:2026-11"
     },
     {
       "id": "cn_centaline_city_hk",
@@ -360,7 +360,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "中原6城",
       "source": "中原地产香港官网(CCL)",
       "unit": "指数",
-      "availableRange": "2008-01:2026-10"
+      "availableRange": "2008-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_110000",
@@ -374,7 +374,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_120000",
@@ -388,7 +388,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_130100",
@@ -402,7 +402,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_130200",
@@ -416,7 +416,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_130300",
@@ -430,7 +430,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_140100",
@@ -444,7 +444,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_150100",
@@ -458,7 +458,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_150200",
@@ -472,7 +472,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_210100",
@@ -486,7 +486,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_210200",
@@ -500,7 +500,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_210600",
@@ -514,7 +514,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_210700",
@@ -528,7 +528,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_220100",
@@ -542,7 +542,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_220200",
@@ -556,7 +556,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_230100",
@@ -570,7 +570,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_231000",
@@ -584,7 +584,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_310000",
@@ -598,7 +598,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_320100",
@@ -612,7 +612,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_320200",
@@ -626,7 +626,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_320300",
@@ -640,7 +640,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_321000",
@@ -654,7 +654,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_330100",
@@ -668,7 +668,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_330200",
@@ -682,7 +682,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_330300",
@@ -696,7 +696,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_330700",
@@ -710,7 +710,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_340100",
@@ -724,7 +724,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_340300",
@@ -738,7 +738,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_340800",
@@ -752,7 +752,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_350100",
@@ -766,7 +766,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_350200",
@@ -780,7 +780,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_350500",
@@ -794,7 +794,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_360100",
@@ -808,7 +808,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_360400",
@@ -822,7 +822,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_360700",
@@ -836,7 +836,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_370100",
@@ -850,7 +850,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_370200",
@@ -864,7 +864,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_370600",
@@ -878,7 +878,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_370800",
@@ -892,7 +892,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_410100",
@@ -906,7 +906,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_410300",
@@ -920,7 +920,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_410400",
@@ -934,7 +934,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_420100",
@@ -948,7 +948,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_420500",
@@ -962,7 +962,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_420600",
@@ -976,7 +976,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_430100",
@@ -990,7 +990,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_430600",
@@ -1004,7 +1004,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_430700",
@@ -1018,7 +1018,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_440100",
@@ -1032,7 +1032,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_440200",
@@ -1046,7 +1046,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_440300",
@@ -1060,7 +1060,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_440800",
@@ -1074,7 +1074,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_441300",
@@ -1088,7 +1088,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_450100",
@@ -1102,7 +1102,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_450300",
@@ -1116,7 +1116,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_450500",
@@ -1130,7 +1130,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_460100",
@@ -1144,7 +1144,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_460200",
@@ -1158,7 +1158,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_500000",
@@ -1172,7 +1172,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_510100",
@@ -1186,7 +1186,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_510500",
@@ -1200,7 +1200,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_511300",
@@ -1214,7 +1214,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_520100",
@@ -1228,7 +1228,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_520300",
@@ -1242,7 +1242,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_530100",
@@ -1256,7 +1256,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_532900",
@@ -1270,7 +1270,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_610100",
@@ -1284,7 +1284,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_620100",
@@ -1298,7 +1298,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_630100",
@@ -1312,7 +1312,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_640100",
@@ -1326,7 +1326,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "cn_nbs70_city_nbs_650100",
@@ -1340,7 +1340,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "chinaSourceLabel": "统计局70城",
       "source": "国家统计局(data.stats.gov.cn)",
       "unit": "指数",
-      "availableRange": "2006-01:2026-10"
+      "availableRange": "2006-01:2026-11"
     },
     {
       "id": "us_cs_atxrsa",
@@ -1979,7 +1979,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       160.87212,
       160.432579,
       159.553496,
-      null,
+      158.674414,
       null
     ],
     "cn_centaline_city_3": [
@@ -2233,7 +2233,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       317.624907,
       321.072667,
       318.917817,
-      null,
+      315.901027,
       null
     ],
     "cn_centaline_city_4": [
@@ -2487,7 +2487,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       301.576328,
       300.098012,
       298.619697,
-      null,
+      297.141382,
       null
     ],
     "cn_centaline_city_5": [
@@ -2741,7 +2741,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       274.838193,
       275.661062,
       276.072496,
-      null,
+      272.781021,
       null
     ],
     "cn_centaline_city_6": [
@@ -2995,7 +2995,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       244.4838,
       245.587564,
       246.139446,
-      null,
+      246.139446,
       null
     ],
     "cn_centaline_city_hk": [
@@ -3249,7 +3249,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       229.522595,
       226.802663,
       225.782689,
-      null,
+      223.629409,
       null
     ],
     "cn_nbs70_city_nbs_110000": [
@@ -3503,7 +3503,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       251.696762,
       251.948459,
       251.948459,
-      null,
+      250.940665,
       null
     ],
     "cn_nbs70_city_nbs_120000": [
@@ -3757,7 +3757,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       138.050931,
       137.636778,
       136.948594,
-      null,
+      136.674697,
       null
     ],
     "cn_nbs70_city_nbs_130100": [
@@ -4011,7 +4011,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       111.897646,
       111.673851,
       111.338829,
-      null,
+      110.893474,
       null
     ],
     "cn_nbs70_city_nbs_130200": [
@@ -4265,7 +4265,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       123.037829,
       122.42264,
       121.688104,
-      null,
+      120.957975,
       null
     ],
     "cn_nbs70_city_nbs_130300": [
@@ -4519,7 +4519,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       110.413945,
       110.082703,
       109.642372,
-      null,
+      109.313445,
       null
     ],
     "cn_nbs70_city_nbs_140100": [
@@ -4773,7 +4773,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       133.598613,
       133.064219,
       132.798091,
-      null,
+      132.399697,
       null
     ],
     "cn_nbs70_city_nbs_150100": [
@@ -5027,7 +5027,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       105.461337,
       105.144953,
       104.724373,
-      null,
+      104.514924,
       null
     ],
     "cn_nbs70_city_nbs_150200": [
@@ -5281,7 +5281,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       82.95585,
       82.541071,
       81.963284,
-      null,
+      81.471504,
       null
     ],
     "cn_nbs70_city_nbs_210100": [
@@ -5535,7 +5535,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       165.834734,
       165.834734,
       166.000569,
-      null,
+      165.502567,
       null
     ],
     "cn_nbs70_city_nbs_210200": [
@@ -5789,7 +5789,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       134.527528,
       134.662056,
       134.662056,
-      null,
+      134.662056,
       null
     ],
     "cn_nbs70_city_nbs_210600": [
@@ -6043,7 +6043,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       108.073858,
       107.85771,
       107.85771,
-      null,
+      107.641995,
       null
     ],
     "cn_nbs70_city_nbs_210700": [
@@ -6297,7 +6297,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       82.967227,
       82.801293,
       82.718492,
-      null,
+      82.553055,
       null
     ],
     "cn_nbs70_city_nbs_220100": [
@@ -6551,7 +6551,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       125.637451,
       125.134901,
       124.759496,
-      null,
+      124.634737,
       null
     ],
     "cn_nbs70_city_nbs_220200": [
@@ -6805,7 +6805,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       109.354285,
       108.807514,
       108.372284,
-      null,
+      108.047167,
       null
     ],
     "cn_nbs70_city_nbs_230100": [
@@ -7059,7 +7059,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       140.5661,
       140.003836,
       139.583824,
-      null,
+      139.165073,
       null
     ],
     "cn_nbs70_city_nbs_231000": [
@@ -7313,7 +7313,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       81.276944,
       81.11439,
       81.033276,
-      null,
+      81.114309,
       null
     ],
     "cn_nbs70_city_nbs_310000": [
@@ -7567,7 +7567,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       212.556523,
       213.619306,
       214.687403,
-      null,
+      215.331465,
       null
     ],
     "cn_nbs70_city_nbs_320100": [
@@ -7821,7 +7821,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       147.645336,
       147.054755,
       147.054755,
-      null,
+      146.760645,
       null
     ],
     "cn_nbs70_city_nbs_320200": [
@@ -8075,7 +8075,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       191.604528,
       192.179342,
       191.602804,
-      null,
+      191.602804,
       null
     ],
     "cn_nbs70_city_nbs_320300": [
@@ -8329,7 +8329,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       115.185804,
       115.531361,
       116.109018,
-      null,
+      116.225127,
       null
     ],
     "cn_nbs70_city_nbs_321000": [
@@ -8583,7 +8583,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       114.088363,
       113.746098,
       113.063621,
-      null,
+      112.498303,
       null
     ],
     "cn_nbs70_city_nbs_330100": [
@@ -8837,7 +8837,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       188.841288,
       188.274764,
       187.70994,
-      null,
+      186.9591,
       null
     ],
     "cn_nbs70_city_nbs_330200": [
@@ -9091,7 +9091,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       133.830435,
       133.696605,
       133.429212,
-      null,
+      133.028924,
       null
     ],
     "cn_nbs70_city_nbs_330300": [
@@ -9345,7 +9345,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       99.030949,
       98.733856,
       98.437654,
-      null,
+      98.043903,
       null
     ],
     "cn_nbs70_city_nbs_330700": [
@@ -9599,7 +9599,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       109.175373,
       108.957022,
       108.848065,
-      null,
+      108.630369,
       null
     ],
     "cn_nbs70_city_nbs_340100": [
@@ -9853,7 +9853,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       171.361131,
       171.703853,
       172.047261,
-      null,
+      172.219308,
       null
     ],
     "cn_nbs70_city_nbs_340300": [
@@ -10107,7 +10107,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       160.834767,
       160.513097,
       160.352584,
-      null,
+      160.192231,
       null
     ],
     "cn_nbs70_city_nbs_340800": [
@@ -10361,7 +10361,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       93.828095,
       93.546611,
       93.359518,
-      null,
+      93.172799,
       null
     ],
     "cn_nbs70_city_nbs_350100": [
@@ -10615,7 +10615,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       133.677978,
       133.143266,
       132.876979,
-      null,
+      132.478348,
       null
     ],
     "cn_nbs70_city_nbs_350200": [
@@ -10869,7 +10869,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       171.260914,
       170.747131,
       170.064142,
-      null,
+      169.724014,
       null
     ],
     "cn_nbs70_city_nbs_350500": [
@@ -11123,7 +11123,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       100.04312,
       99.642948,
       99.344019,
-      null,
+      98.847299,
       null
     ],
     "cn_nbs70_city_nbs_360100": [
@@ -11377,7 +11377,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       148.026178,
       147.434073,
       146.844337,
-      null,
+      146.110115,
       null
     ],
     "cn_nbs70_city_nbs_360400": [
@@ -11631,7 +11631,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       151.964993,
       151.509098,
       150.903062,
-      null,
+      150.601256,
       null
     ],
     "cn_nbs70_city_nbs_360700": [
@@ -11885,7 +11885,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       126.958313,
       126.45048,
       126.197579,
-      null,
+      125.566591,
       null
     ],
     "cn_nbs70_city_nbs_370100": [
@@ -12139,7 +12139,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       124.117814,
       123.621343,
       123.3741,
-      null,
+      123.250726,
       null
     ],
     "cn_nbs70_city_nbs_370200": [
@@ -12393,7 +12393,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       117.157466,
       117.040309,
       116.689188,
-      null,
+      116.45581,
       null
     ],
     "cn_nbs70_city_nbs_370600": [
@@ -12647,7 +12647,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       127.127366,
       127.000239,
       126.873239,
-      null,
+      126.619493,
       null
     ],
     "cn_nbs70_city_nbs_370800": [
@@ -12901,7 +12901,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       155.604414,
       154.981996,
       154.207086,
-      null,
+      154.207086,
       null
     ],
     "cn_nbs70_city_nbs_410100": [
@@ -13155,7 +13155,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       137.744853,
       137.193874,
       136.919486,
-      null,
+      136.782567,
       null
     ],
     "cn_nbs70_city_nbs_410300": [
@@ -13409,7 +13409,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       125.92911,
       125.173535,
       124.29732,
-      null,
+      123.551536,
       null
     ],
     "cn_nbs70_city_nbs_410400": [
@@ -13663,7 +13663,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       116.536889,
       116.070741,
       115.722529,
-      null,
+      115.375361,
       null
     ],
     "cn_nbs70_city_nbs_420100": [
@@ -13917,7 +13917,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       140.867488,
       141.008355,
       140.58533,
-      null,
+      140.444745,
       null
     ],
     "cn_nbs70_city_nbs_420500": [
@@ -14171,7 +14171,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       110.936761,
       110.603951,
       110.272139,
-      null,
+      109.610506,
       null
     ],
     "cn_nbs70_city_nbs_420600": [
@@ -14425,7 +14425,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       135.372047,
       134.830559,
       134.560898,
-      null,
+      133.888094,
       null
     ],
     "cn_nbs70_city_nbs_430100": [
@@ -14679,7 +14679,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       189.428009,
       188.859725,
       188.104286,
-      null,
+      187.728077,
       null
     ],
     "cn_nbs70_city_nbs_430600": [
@@ -14933,7 +14933,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       142.941502,
       142.512677,
       141.942626,
-      null,
+      141.516798,
       null
     ],
     "cn_nbs70_city_nbs_430700": [
@@ -15187,7 +15187,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       115.053803,
       114.593588,
       114.249807,
-      null,
+      114.021307,
       null
     ],
     "cn_nbs70_city_nbs_440100": [
@@ -15441,7 +15441,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       172.718885,
       172.891604,
       173.237387,
-      null,
+      172.890912,
       null
     ],
     "cn_nbs70_city_nbs_440200": [
@@ -15695,7 +15695,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       100.292683,
       99.79122,
       99.392055,
-      null,
+      98.994487,
       null
     ],
     "cn_nbs70_city_nbs_440300": [
@@ -15949,7 +15949,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       279.230033,
       279.788493,
       280.068281,
-      null,
+      279.228076,
       null
     ],
     "cn_nbs70_city_nbs_440800": [
@@ -16203,7 +16203,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       139.398381,
       138.701389,
       138.285285,
-      null,
+      137.455573,
       null
     ],
     "cn_nbs70_city_nbs_441300": [
@@ -16457,7 +16457,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       131.789222,
       131.262065,
       131.130803,
-      null,
+      130.737411,
       null
     ],
     "cn_nbs70_city_nbs_450100": [
@@ -16711,7 +16711,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       141.459387,
       141.035009,
       140.752939,
-      null,
+      140.189927,
       null
     ],
     "cn_nbs70_city_nbs_450300": [
@@ -16965,7 +16965,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       98.899977,
       98.801077,
       98.603475,
-      null,
+      98.307665,
       null
     ],
     "cn_nbs70_city_nbs_450500": [
@@ -17219,7 +17219,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       105.725079,
       105.090729,
       104.670366,
-      null,
+      104.147014,
       null
     ],
     "cn_nbs70_city_nbs_460100": [
@@ -17473,7 +17473,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       122.665409,
       121.684086,
       121.075666,
-      null,
+      120.228136,
       null
     ],
     "cn_nbs70_city_nbs_460200": [
@@ -17727,7 +17727,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       179.852552,
       179.852552,
       178.953289,
-      null,
+      178.237476,
       null
     ],
     "cn_nbs70_city_nbs_500000": [
@@ -17981,7 +17981,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       138.171432,
       137.756918,
       137.894675,
-      null,
+      137.618886,
       null
     ],
     "cn_nbs70_city_nbs_510100": [
@@ -18235,7 +18235,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       161.138931,
       160.333236,
       160.01257,
-      null,
+      159.37252,
       null
     ],
     "cn_nbs70_city_nbs_510500": [
@@ -18489,7 +18489,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       106.432746,
       106.007015,
       105.582987,
-      null,
+      105.371821,
       null
     ],
     "cn_nbs70_city_nbs_511300": [
@@ -18743,7 +18743,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       109.430788,
       109.102496,
       109.102496,
-      null,
+      108.993394,
       null
     ],
     "cn_nbs70_city_nbs_520100": [
@@ -18997,7 +18997,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       118.214883,
       117.742023,
       117.153313,
-      null,
+      116.6847,
       null
     ],
     "cn_nbs70_city_nbs_520300": [
@@ -19251,7 +19251,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       162.877682,
       162.551927,
       162.064271,
-      null,
+      161.578078,
       null
     ],
     "cn_nbs70_city_nbs_530100": [
@@ -19505,7 +19505,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       149.970046,
       149.220196,
       148.623315,
-      null,
+      148.177445,
       null
     ],
     "cn_nbs70_city_nbs_532900": [
@@ -19759,7 +19759,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       111.954196,
       111.394425,
       110.948847,
-      null,
+      110.616,
       null
     ],
     "cn_nbs70_city_nbs_610100": [
@@ -20013,7 +20013,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       124.470851,
       124.097438,
       123.849243,
-      null,
+      123.353846,
       null
     ],
     "cn_nbs70_city_nbs_620100": [
@@ -20267,7 +20267,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       145.677032,
       145.531355,
       144.803698,
-      null,
+      143.934876,
       null
     ],
     "cn_nbs70_city_nbs_630100": [
@@ -20521,7 +20521,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       170.769159,
       170.427621,
       169.916338,
-      null,
+      169.576505,
       null
     ],
     "cn_nbs70_city_nbs_640100": [
@@ -20775,7 +20775,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       144.663336,
       144.229346,
       143.652429,
-      null,
+      142.934167,
       null
     ],
     "cn_nbs70_city_nbs_650100": [
@@ -21029,7 +21029,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       187.363101,
       186.988375,
       186.801387,
-      null,
+      186.240983,
       null
     ],
     "us_cs_atxrsa": [

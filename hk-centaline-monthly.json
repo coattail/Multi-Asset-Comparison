@@ -1,10 +1,10 @@
 {
   "source": "Centaline Hong Kong CCL",
   "sourceUrl": "https://hk.centanet.com/CCI/index?adsource=DMK-M0001",
-  "extractedAt": "2026-11-16T11:39:24.754Z",
+  "extractedAt": "2026-12-16T06:23:48.842Z",
   "method": "Use official weekly CCL chartData from window.__NUXT__, take last available week of each month.",
   "startMonth": "2005-01",
-  "endMonth": "2026-10",
+  "endMonth": "2026-11",
   "monthlySeries": {
     "months": [
       "2005-01",
@@ -268,7 +268,8 @@
       "2026-07",
       "2026-08",
       "2026-09",
-      "2026-10"
+      "2026-10",
+      "2026-11"
     ],
     "values": [
       49.82,
@@ -532,11 +533,12 @@
       159.92,
       162.02,
       160.1,
-      159.38
+      159.38,
+      157.86
     ]
   },
   "valueRange": {
     "startMonth": "2005-01",
-    "endMonth": "2026-10"
+    "endMonth": "2026-11"
   }
 }

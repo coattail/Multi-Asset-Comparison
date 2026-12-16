@@ -19037,6 +19037,6 @@ window.HOUSE_PRICE_SOURCE_DATA_NBS_70 = {
   "manualSupplementMonth": "2026-11",
   "manualSupplementUrl": "https://www.stats.gov.cn/sj/zxfb/202612/t20261215_1966077.html",
   "manualSupplementMethod": "Appended 2026-11 from official publication table 2 (second-hand housing MoM), chained from 2026-10.",
-  "latestMonthFromOfficialRelease": "2026-10",
-  "officialReleaseUrl": "https://www.stats.gov.cn/sj/zxfb/202611/t20261116_1965836.html"
+  "latestMonthFromOfficialRelease": "2026-11",
+  "officialReleaseUrl": "https://www.stats.gov.cn/sj/zxfb/202612/t20261215_1966077.html"
 };
