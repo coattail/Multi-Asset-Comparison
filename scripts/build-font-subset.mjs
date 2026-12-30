@@ -18,6 +18,7 @@ const scanFiles = [
   "multi-assets.html",
   "style.css",
   "app.js",
+  "housing-analysis.js",
   "multi-assets.js",
   "house-price-data.js",
   "house-price-data-nbs-70.js",

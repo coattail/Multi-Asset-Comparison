@@ -4,6 +4,7 @@ on:
   schedule:
     - cron: "30 2 6 * *"
     - cron: "30 2 15 * *"
+    - cron: "30 2 20 * *"
   workflow_dispatch:
 
 permissions:
@@ -36,15 +37,23 @@ jobs:
       - name: Build latest NBS dataset
         run: node scripts/fetch-nbs-70city-secondhand.mjs
 
+      - name: Validate chained indices and browser snapshot
+        run: node --test tests/nbs-data-integrity.test.mjs
+
+      - name: Sync validated NBS indices into the comparison page
+        run: |
+          node --test tests/sync-nbs-assets.test.mjs
+          node scripts/build-multi-asset-data.mjs --sync-nbs
+
       - name: Commit and push when dataset changes
         run: |
-          if git diff --quiet -- house-price-data-nbs-70.js house-price-data-nbs-70.json fonts/STKaiti-subset.woff2 fonts/STKaiti-subset-chars.txt; then
+          if git diff --quiet -- house-price-data-nbs-70.js house-price-data-nbs-70.json multi-asset-data.js multi-asset-data.json fonts/STKaiti-subset.woff2 fonts/STKaiti-subset-chars.txt; then
             echo "No NBS dataset changes detected."
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add house-price-data-nbs-70.js house-price-data-nbs-70.json fonts/STKaiti-subset.woff2 fonts/STKaiti-subset-chars.txt
+          git add house-price-data-nbs-70.js house-price-data-nbs-70.json multi-asset-data.js multi-asset-data.json fonts/STKaiti-subset.woff2 fonts/STKaiti-subset-chars.txt
           git commit -m "chore: auto-update NBS 70-city dataset"
           git push
