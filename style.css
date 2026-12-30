@@ -1232,7 +1232,7 @@ body.theme-dark .timeline-zoom-input::-moz-range-thumb {
   --overlay-pseudo-bold-offset: 0.22px;
   --overlay-stroke-width: 0.28px;
   --overlay-stroke-title: 0.56px;
-  --overlay-stroke-header: 0.42px;
+  --overlay-stroke-header: 0.24px;
   --overlay-stroke-city: 0.4px;
   --overlay-emphasis-scale: 1.05;
   position: absolute;
@@ -1369,8 +1369,8 @@ body.theme-dark .timeline-zoom-input::-moz-range-thumb {
 
   .chart-stats-th-text {
     text-shadow:
-      calc(var(--overlay-pseudo-bold-offset) * 2) 0 0 currentColor,
-      calc(var(--overlay-pseudo-bold-offset) * -2) 0 0 currentColor;
+      calc(var(--overlay-pseudo-bold-offset) * 1.1) 0 0 currentColor,
+      calc(var(--overlay-pseudo-bold-offset) * -1.1) 0 0 currentColor;
   }
 
   .chart-stats-city-main {

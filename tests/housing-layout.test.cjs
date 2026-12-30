@@ -56,6 +56,70 @@ test("measured labels have clear text outlines, no backplates and no collisions"
   }
 });
 
+test("dates bisect visible guides and leave matching gaps on both sides", () => {
+  for (const [series, width, height, start] of [
+    [rows, 1016, 752, 0], [rows.slice(0, 1), 348, 330, 0], [rows.slice(0, 1), 900, 650, 95],
+  ]) {
+    const result = layout({ ...defaults, series, width, height, start });
+    const labels = checkLabels(result, width, height);
+    const { grid, min, max } = defaults;
+    const x = i => grid.left + (width - result.margin - grid.left) * (i - start) / (end - start);
+    const lines = result.graphics.filter(g => g.type === "polyline" && g.style.lineDash);
+    for (const { drawdown: d } of series) {
+      const mid = (x(Math.max(start, d.recoverIndex)) + x(d.latestIndex)) / 2;
+      const y = grid.top + (height - grid.top - grid.bottom) * (max - d.latestValue) / (max - min);
+      const date = labels.find(box => box.text === "跌回 " + d.recoverMonth.replace("-", "."));
+      assert.ok(Math.abs((date.left + date.right) / 2 - mid) < 0.01, date.text);
+      assert.ok(Math.abs((date.top + date.bottom) / 2 - y) < 0.01, date.text);
+      const segments = lines.map(g => g.shape.points).filter(([a, b]) => a[1] === y && b[1] === y);
+      assert.ok(segments.every(([a, b]) => b[0] < date.left || a[0] > date.right));
+      const before = Math.max(...segments.map(([, b]) => b[0]).filter(v => v < mid));
+      const after = Math.min(...segments.map(([a]) => a[0]).filter(v => v > mid));
+      assert.ok(Math.abs((mid - before) - (after - mid)) < 0.01);
+    }
+  }
+});
+
+test("use regular weight dates, finer outlines and responsive dashed guides", () => {
+  for (const [width, expected] of [[348, 1.15], [680, 1.3], [1016, 1.625]]) {
+    const { graphics } = layout({ ...defaults, series: rows.slice(0, 1), width, height: 520 });
+    const date = graphics.find(g => g.style.text?.startsWith("跌回")).style;
+    const decline = graphics.find(g => g.style.text?.startsWith("累计跌幅")).style;
+    assert.match(date.font, /^400 /);
+    assert.ok(date.lineWidth > 0 && date.lineWidth < decline.lineWidth);
+    const dashed = graphics.filter(g => g.style.lineDash);
+    assert.ok(dashed.length > 1);
+    assert.ok(dashed.every(g => g.style.lineWidth === expected && g.style.opacity === 0.84));
+  }
+});
+
+test("close dates move along their shared line without hiding the decline", () => {
+  const series = [rows[0], { ...rows[0], name: "对照" }];
+  const result = layout({ ...defaults, width: 900, height: 650, series });
+  const labels = checkLabels(result, 900, 650);
+  const dates = labels.filter(box => box.text.startsWith("跌回"));
+  assert.equal(dates.length, 2);
+  assert.equal(dates[0].top, dates[1].top);
+  assert.ok(dates.every(box => box.right < 900 - result.margin));
+  assert.equal(labels.filter(box => box.text.startsWith("↓")).length, 2);
+});
+
+test("peak leaders and guides leave the date lettering clear on small plots", () => {
+  for (const width of [620, 653, 695, 780]) {
+    const result = layout({ ...defaults, series: rows, width, height: 500 });
+    const dates = checkLabels(result, width, 500).filter(box => box.text.startsWith("跌回"));
+    for (const g of result.graphics) {
+      if (g.type !== "polyline" || g.shape.points.length !== 2) continue;
+      const [[x, y], [u, v]] = g.shape.points;
+      const length = Math.ceil(Math.hypot(u - x, v - y));
+      for (let i = 0; i < length; i++) {
+        const px = x + (u - x) * i / length, py = y + (v - y) * i / length;
+        assert.ok(!dates.some(box => px > box.left && px < box.right && py > box.top && py < box.bottom));
+      }
+    }
+  }
+});
+
 test("tied endpoints remain in order and in bounds", () => {
   for (const target of [5, 190, 470]) {
     const packed = stack(Array(6).fill(target), 60, 400, 45);

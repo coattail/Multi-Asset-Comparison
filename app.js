@@ -2208,10 +2208,10 @@ function makeOption(
     min: yAxisMin, max: yAxisMax, width: chartWidth, height: chartHeight,
     grid: gridLayout, table: getOverlayBounds(), font: CHART_FONT_FAMILY,
     background: chartTheme.chartBackground, ink: chartTheme.chartTextColor,
-    measure(text, size) {
+    measure(text, size, weight = 700) {
       const context = getTextMeasureContext();
       if (!context) return text.length * size;
-      context.font = `700 ${size}px ${CHART_FONT_FAMILY}`;
+      context.font = `${weight} ${size}px ${CHART_FONT_FAMILY}`;
       return context.measureText(text).width;
     },
   });

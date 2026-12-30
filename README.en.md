@@ -33,7 +33,7 @@ No frontend build/bundling pipeline is required.
 
 Drawdowns use the visible peak and last valid observation. At a decline of 10% or more, the chart can mark the month nearest the first upward crossing of that level before the peak. The search uses the full history of the corresponding source. A dash means no match or a decline below the threshold. Monthly and yearly changes use the previous calendar month and the same month last year.
 
-Single series use inline labels. Multiple series use aligned values beside their endpoints on wide screens and rows below the plot on narrow screens. PNG exports preserve these positions.
+Historical dates are centered on the horizontal dashed lines and shift along the line to avoid collisions. A single series shows the decline on the vertical guide. With several series, declines appear beside the endpoints on wide screens. Narrow screens list both values below the chart. PNG exports preserve these positions.
 
 ## 2. Performance & Reliability
 
