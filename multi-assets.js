@@ -5,8 +5,8 @@ const MAX_SELECTED_ASSET_COUNT = 7;
 const BASE_START_MONTH = "2006-01";
 const CENTALINE_BASE_MONTH = "2008-01";
 const CHART_FONT_FACE = "ProjectChartSTKaiti";
-const CHART_FONT_FAMILY =
-  '"ProjectChartSTKaiti", "STKaiti", "Kaiti SC", "KaiTi", "BiauKai", serif';
+// ECharts embeds this value inside a double-quoted SVG style attribute during export.
+const CHART_FONT_FAMILY = "ProjectChartSTKaiti, STKaiti, 'Kaiti SC', KaiTi, BiauKai, serif";
 const CHART_FONT_LOAD_TARGETS = Object.freeze([
   `400 16px "${CHART_FONT_FACE}"`,
   `600 16px "${CHART_FONT_FACE}"`,
@@ -195,7 +195,6 @@ const CHART_THEME_STYLES = Object.freeze({
     sliderHandleBorderColor: "rgba(26, 143, 227, 0.84)",
     sliderHandleHoverColor: "rgba(255, 255, 255, 0.95)",
     sliderHandleHoverBorderColor: "rgba(26, 143, 227, 0.95)",
-    textMaskColor: "rgba(245, 252, 255, 0.62)",
     overlayTitleColor: "#1f3e53",
     overlayLineColor: "#607786",
     overlayTextColor: "#1f394b",
@@ -223,7 +222,6 @@ const CHART_THEME_STYLES = Object.freeze({
     sliderHandleBorderColor: "rgba(245, 164, 59, 0.95)",
     sliderHandleHoverColor: "rgba(255, 192, 105, 0.5)",
     sliderHandleHoverBorderColor: "rgba(255, 192, 105, 0.99)",
-    textMaskColor: "#09131b",
     overlayTitleColor: "#FFFFFF",
     overlayLineColor: "#FFFFFF",
     overlayTextColor: "#FFFFFF",
@@ -793,6 +791,7 @@ function clampNumber(value, min, max) {
 }
 
 function toFiniteNumber(value) {
+  if (value == null || value === "") return null;
   const number = Number(value);
   return Number.isFinite(number) ? number : null;
 }
@@ -1070,6 +1069,7 @@ function updateChartTableButton(eligibleCount) {
   }
 
   chartTableBtn.disabled = !enabled;
+  chartTableBtn.setAttribute("aria-pressed", String(uiState.showChartTable));
   chartTableBtn.classList.toggle("enabled", enabled);
 
   if (!enabled) {
@@ -1614,7 +1614,8 @@ async function captureChartStageSnapshot(pixelRatio = 2) {
 }
 
 async function exportCurrentChartImage(pixelRatio = 2, label = "标准清晰") {
-  if (!latestRenderContext) {
+  const exportContext = latestRenderContext;
+  if (!exportContext) {
     setStatus("暂无可导出的图表，请先生成。", true);
     return;
   }
@@ -1630,15 +1631,23 @@ async function exportCurrentChartImage(pixelRatio = 2, label = "标准清晰") {
     stageSnapshot = null;
   }
 
+  if (latestRenderContext !== exportContext) {
+    setStatus("图表已更新，请重新导出。", true);
+    return;
+  }
+  const suffix = pixelRatio >= 4 ? "-ultra-hd" : "";
+  const filename = `multi-asset-base100-${exportContext.startMonth}-to-${exportContext.endMonth}${suffix}.png`;
   if (stageSnapshot?.dataURL) {
-    const suffix = pixelRatio >= 4 ? "-ultra-hd" : "";
-    const filename = `multi-asset-base100-${latestRenderContext.startMonth}-to-${latestRenderContext.endMonth}${suffix}.png`;
     downloadByDataURL(stageSnapshot.dataURL, filename);
     setStatus(`图片已导出（${label}，与当前页面显示一致）。`, false);
     return;
   }
 
   const chartTheme = getActiveChartThemeStyle();
+  // SVG keeps its CSS dimensions even when pixelRatio is set. Size the output once
+  // from the viewport so already-scaled canvas images use the same target dimensions.
+  const exportWidth = Math.round(chart.getWidth() * pixelRatio);
+  const exportHeight = Math.round(chart.getHeight() * pixelRatio);
   const chartDataUrl = chart.getDataURL({
     type: "png",
     pixelRatio,
@@ -1652,10 +1661,14 @@ async function exportCurrentChartImage(pixelRatio = 2, label = "标准清晰") {
     setStatus("导出失败，请重试。", true);
     return;
   }
+  if (latestRenderContext !== exportContext) {
+    setStatus("图表已更新，请重新导出。", true);
+    return;
+  }
 
   const canvas = document.createElement("canvas");
-  canvas.width = chartImage.width;
-  canvas.height = chartImage.height;
+  canvas.width = exportWidth;
+  canvas.height = exportHeight;
   const ctx = canvas.getContext("2d");
   if (!ctx) {
     setStatus("导出失败：无法创建画布。", true);
@@ -1663,12 +1676,12 @@ async function exportCurrentChartImage(pixelRatio = 2, label = "标准清晰") {
   }
   ctx.fillStyle = chartTheme.chartBackground;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(chartImage, 0, 0);
+  ctx.drawImage(chartImage, 0, 0, canvas.width, canvas.height);
+  ctx.scale(pixelRatio, pixelRatio);
+  drawChartSummary(ctx, chartEl.getBoundingClientRect(), chartStatsOverlayEl, chartTheme.overlayLineColor);
 
-  const suffix = pixelRatio >= 4 ? "-ultra-hd" : "";
-  const filename = `multi-asset-base100-${latestRenderContext.startMonth}-to-${latestRenderContext.endMonth}${suffix}.png`;
   downloadByDataURL(canvas.toDataURL("image/png"), filename);
-  setStatus(`图片已导出（${label}，与当前页面显示一致）。`, false);
+  setStatus(`图片已导出（${label}，含当前表格设置）。`, false);
 }
 
 function findMonthIndexByToken(months, monthValue) {
@@ -2633,7 +2646,9 @@ function matchesChinaSourceMode(asset, mode = uiState.chinaSourceMode) {
 function syncChinaSourceSwitchUi() {
   const chips = assetListEl.querySelectorAll(".china-source-chip");
   chips.forEach((chip) => {
-    chip.classList.toggle("is-active", chip.dataset.cnSourceMode === uiState.chinaSourceMode);
+    const active = chip.dataset.cnSourceMode === uiState.chinaSourceMode;
+    chip.classList.toggle("is-active", active);
+    chip.setAttribute("aria-pressed", String(active));
   });
 }
 
@@ -3426,6 +3441,7 @@ function makeOption(rendered, months, viewportStartMonth, viewportEndMonth) {
 
   const allFiniteValues = [];
   rendered.forEach((item) => {
+    if (!selectedMap[item.seriesName || item.id || item.name]) return;
     if (item.seriesType === "candlestick" && Array.isArray(item.normalizedOhlc)) {
       item.normalizedOhlc
         .slice(safeVisibleStartIndex, safeVisibleEndIndex + 1)
@@ -3494,7 +3510,7 @@ function makeOption(rendered, months, viewportStartMonth, viewportEndMonth) {
     ((compactMobile ? 8 : 10) * END_LABEL_FONT_SCALE).toFixed(2),
   );
   const legendFontWeight = Math.round(700 * LEGEND_BOLD_FACTOR);
-  const endLabelStrokeWidth = Number(Math.max(0.06, endLabelFontSize * 0.008).toFixed(2));
+  const endLabelStrokeWidth = compactMobile ? 1.5 : 2;
   const legendStrokeWidth = Number(Math.max(0.06, legendFontSize * 0.008).toFixed(2));
   const xAxisLabelScale = compactMobile ? 0.98 : 1.1;
   const xAxisLabelFontSize = Number((xAxisLabelLayout.fontSize * xAxisLabelScale).toFixed(2));
@@ -3518,7 +3534,6 @@ function makeOption(rendered, months, viewportStartMonth, viewportEndMonth) {
       gridLayout.bottom - (responsiveChartWidth <= 520 ? 50 : responsiveChartWidth <= 760 ? 58 : 66),
     ),
   );
-  const chartTextMaskColor = chartTheme.textMaskColor;
   const buildCenteredCandlestickGeometry =
     window.MultiAssetCandlestickUtils?.buildCenteredCandlestickGeometry;
   const resolveCenteredCandlestickBodyWidth =
@@ -3743,6 +3758,8 @@ function makeOption(rendered, months, viewportStartMonth, viewportEndMonth) {
         hideOverlap: true,
         showMinLabel: true,
         showMaxLabel: true,
+        // Stacked end labels can extend below the x-axis on a crowded comparison.
+        alignMaxLabel: axisMonths.length > 2 ? "right" : "center",
         fontFamily: CHART_FONT_FAMILY,
         formatter(value, index) {
           const normalizedValue = normalizeMonthToken(value);
@@ -3846,14 +3863,13 @@ function makeOption(rendered, months, viewportStartMonth, viewportEndMonth) {
           color: endLabelTextColor,
           fontFamily: CHART_FONT_FAMILY,
           fontSize: endLabelFontSize,
-          backgroundColor: endLabelSubText ? "rgba(0,0,0,0)" : chartTextMaskColor,
           padding: endLabelSubText ? [2, 5] : [1, 5],
           rich: {
             main: {
               color: endLabelTextColor,
               fontFamily: CHART_FONT_FAMILY,
               fontWeight: endLabelMainWeight,
-              textBorderColor: endLabelTextColor,
+              textBorderColor: chartTheme.chartBackground,
               textBorderWidth: endLabelStrokeWidth,
               width: resolvedMainLabelWidth || undefined,
               align: endLabelTextAlign,
@@ -3866,7 +3882,7 @@ function makeOption(rendered, months, viewportStartMonth, viewportEndMonth) {
               color: endLabelTextColor,
               fontFamily: CHART_FONT_FAMILY,
               fontWeight: endLabelSubWeight,
-              textBorderColor: endLabelTextColor,
+              textBorderColor: chartTheme.chartBackground,
               textBorderWidth: endLabelStrokeWidth,
               width: endLabelBoxWidth || undefined,
               align: endLabelTextAlign,
@@ -3968,23 +3984,21 @@ function makeOption(rendered, months, viewportStartMonth, viewportEndMonth) {
           return;
         }
 
+        const isolatedPoint = item.normalized.filter(isFiniteNumber).length === 1;
+        const showPoints = isolatedPoint || item.categoryKey === "metals";
         seriesList.push({
           id: item.id,
           name: seriesName,
           type: "line",
           triggerLineEvent: true,
           data: item.normalized,
+          // The SVG end-label animation cannot interpolate from a missing first point.
+          animation: isFiniteNumber(item.normalized[0]),
           smooth: 0.15,
-          showSymbol: item.categoryKey === "metals",
-          symbol: item.categoryKey === "metals" ? "circle" : "emptyCircle",
-          symbolSize:
-            item.categoryKey === "metals"
-              ? compactMobile
-                ? 3.6
-                : mediumMobile
-                  ? 4.2
-                  : 5
-              : 0,
+          showSymbol: showPoints,
+          showAllSymbol: isolatedPoint ? true : "auto",
+          symbol: showPoints ? "circle" : "emptyCircle",
+          symbolSize: isolatedPoint ? 7 : showPoints ? (compactMobile ? 3.6 : mediumMobile ? 4.2 : 5) : 0,
           connectNulls: false,
           lineStyle: {
             width: seriesLineWidth * (item.lineWidthScale || 1),
@@ -4146,10 +4160,10 @@ function render() {
     const peakDate = peakIndex >= 0 ? viewportMonths[peakIndex] : null;
     const latestInfo = getLastFiniteInfo(viewportSeries, viewportMonths);
     const latestIndex = getLastFiniteIndex(viewportSeries);
-    const momPct =
-      latestIndex > 0 ? calcPctChange(latestInfo.value, viewportSeries[latestIndex - 1]) : null;
-    const yoyPct =
-      latestIndex >= 12 ? calcPctChange(latestInfo.value, viewportSeries[latestIndex - 12]) : null;
+    // A short viewport can omit the comparison month. Use each asset's actual last observation.
+    const latestRawIndex = startIndex + viewportStartOffset + latestIndex;
+    const momPct = calcPctChange(fullSeries[latestRawIndex], fullSeries[latestRawIndex - 1]);
+    const yoyPct = calcPctChange(fullSeries[latestRawIndex], fullSeries[latestRawIndex - 12]);
     const rangePct =
       isFiniteNumber(latestInfo.value) ? calcPctChange(latestInfo.value, 100) : null;
     const drawdownFromPeakPct =
@@ -4264,12 +4278,7 @@ function render() {
   renderSummaryTable(visibleRows);
   renderChartStatsOverlay(visibleRows, viewportStartMonth, viewportEndMonth);
 
-  const activeSources = new Set();
-  selectedAssetIds.forEach((id) => {
-    const asset = assetById.get(id);
-    if (asset?.source) activeSources.add(asset.source);
-  });
-  const sourceText = summarizeSourceProviders([...activeSources], { maxItems: 4, fallback: "-" });
+  const sourceText = summarizeSourceProviders(visibleRows.map((row) => row.sourceLabel));
   const delayedBaseRows = visibleRows.filter(
     (row) => normalizeMonthToken(row.baseMonth) !== normalizeMonthToken(viewportStartMonth),
   );
@@ -4323,17 +4332,16 @@ function bindEvents() {
   });
 
   selectAllBtn.addEventListener("click", () => {
-    let selectedCount = 0;
-    [...assetListEl.querySelectorAll('.asset-item:not(.asset-item-hidden) input[type="checkbox"]')].forEach((input) => {
-      if (selectedCount < MAX_SELECTED_ASSET_COUNT) {
-        input.checked = true;
-        selectedCount += 1;
-      } else {
-        input.checked = false;
-      }
+    const visible = [...assetListEl.querySelectorAll('.asset-item:not(.asset-item-hidden) input[type="checkbox"]')];
+    const checkedCount = assetListEl.querySelectorAll('input[type="checkbox"]:checked').length;
+    const hiddenCount = checkedCount - visible.filter((input) => input.checked).length;
+    const capacity = Math.max(0, MAX_SELECTED_ASSET_COUNT - hiddenCount);
+    visible.forEach((input, index) => {
+      input.checked = index < capacity;
     });
     syncAssetSelectionCapacityUi();
-    setStatus(`已选择前 ${MAX_SELECTED_ASSET_COUNT} 个可见资产。`, false);
+    const kept = hiddenCount ? `，保留筛选外的 ${hiddenCount} 个资产` : "";
+    setStatus(`已选择 ${Math.min(visible.length, capacity)} 个可见资产${kept}。`, false);
   });
 
   clearAllBtn.addEventListener("click", () => {
