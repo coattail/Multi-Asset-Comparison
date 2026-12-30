@@ -25,8 +25,6 @@ const SOURCE_CONFIGS = [
     data: window.HOUSE_PRICE_SOURCE_DATA_NBS_70,
   },
 ];
-const HTML2CANVAS_SCRIPT_URL =
-  "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js";
 
 const cityListEl = document.getElementById("cityList");
 const citySearchEl = document.getElementById("citySearch");
@@ -158,7 +156,6 @@ const OVERLAY_LEFT_RATIO = 0.12;
 const OVERLAY_TOP_RATIO = 0.05;
 const OVERLAY_SCALE_MIN = 0.72;
 const OVERLAY_SCALE_MAX = 1.3;
-const OVERLAY_TABLE_SCALE = 1.05;
 const CHART_GRID_LAYOUT = Object.freeze({
   left: 70,
   right: 90,
@@ -178,11 +175,7 @@ const CHART_THEME_STYLES = Object.freeze({
     sliderHandleBorderColor: "rgba(26, 143, 227, 0.84)",
     sliderHandleHoverColor: "rgba(255, 255, 255, 0.95)",
     sliderHandleHoverBorderColor: "rgba(26, 143, 227, 0.95)",
-    textMaskColor: "rgba(245, 252, 255, 0.62)",
-    overlayTitleColor: "#1f3e53",
     overlayLineColor: "#607786",
-    overlayTextColor: "#1f394b",
-    overlaySubTextColor: "#436277",
     tooltipBackground: "rgba(248, 253, 255, 0.98)",
     tooltipBorderColor: "rgba(150, 181, 203, 0.96)",
     tooltipTextColor: "#23506c",
@@ -202,11 +195,7 @@ const CHART_THEME_STYLES = Object.freeze({
     sliderHandleBorderColor: "rgba(245, 164, 59, 0.95)",
     sliderHandleHoverColor: "rgba(255, 192, 105, 0.5)",
     sliderHandleHoverBorderColor: "rgba(255, 192, 105, 0.99)",
-    textMaskColor: "rgba(9, 19, 27, 0.62)",
-    overlayTitleColor: "#FFFFFF",
     overlayLineColor: "#FFFFFF",
-    overlayTextColor: "#FFFFFF",
-    overlaySubTextColor: "#FFFFFF",
     tooltipBackground: "rgba(9, 17, 24, 0.97)",
     tooltipBorderColor: "rgba(245, 164, 59, 0.62)",
     tooltipTextColor: "#dde9f2",
@@ -315,7 +304,6 @@ let isSyncingTimeZoomInputs = false;
 let textMeasureContext = null;
 let resizeRenderTimer = null;
 let chartFontsReadyPromise = null;
-let html2canvasLoadPromise = null;
 const externalScriptLoadPromises = new Map();
 const sourceDataLoadPromises = new Map();
 let sourceSwitchNonce = 0;
@@ -431,20 +419,6 @@ function buildOverlayBaseValueHtml(baseMonth) {
   return `${monthHtml}<span class="chart-stats-base-eq">＝</span><span class="chart-stats-digit">100</span>`;
 }
 
-function measureOverlayTextSegments(ctx, segments) {
-  return segments.reduce((width, segment) => width + ctx.measureText(segment.text).width, 0);
-}
-
-function drawOverlayTextSegments(ctx, startX, y, segments, digitOffsetY = 0) {
-  let cursorX = startX;
-  for (const segment of segments) {
-    const drawY = segment.isDigit ? y + digitOffsetY : y;
-    ctx.fillText(segment.text, cursorX, drawY);
-    cursorX += ctx.measureText(segment.text).width;
-  }
-  return cursorX - startX;
-}
-
 function formatMonthDot(month) {
   const token = normalizeMonthToken(month);
   if (!token) return "";
@@ -537,15 +511,21 @@ function getLatestMonthWithAnyCityValue(dates, valuesById) {
 function ensureSourceTimelineByDataAvailability(data) {
   if (!isUsableSourceData(data)) return data;
 
-  const normalizedDates = (Array.isArray(data.dates) ? data.dates : [])
-    .map((item) => normalizeMonthToken(item))
-    .filter((token) => /^\d{4}-\d{2}$/.test(token));
-  if (normalizedDates.length === 0) return data;
+  // Keep source indices intact when an invalid or missing month creates a gap.
+  const monthIndices = new Map();
+  const normalizedDates = data.dates.map((item, index) => {
+    const token = normalizeMonthToken(item);
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(token)) return "";
+    monthIndices.set(token, index);
+    return token;
+  });
+  if (monthIndices.size === 0) return data;
 
-  const startMonth = normalizedDates[0];
+  const knownMonths = [...monthIndices.keys()].sort();
+  const startMonth = knownMonths[0];
   let endMonth =
     getLatestMonthWithAnyCityValue(normalizedDates, data.values) ||
-    normalizedDates[normalizedDates.length - 1];
+    knownMonths[knownMonths.length - 1];
   const nowMonth = currentMonthToken();
   if (endMonth > nowMonth) {
     endMonth = nowMonth;
@@ -555,27 +535,16 @@ function ensureSourceTimelineByDataAvailability(data) {
   const timeline = enumerateMonths(startMonth, endMonth);
   if (timeline.length === 0) return data;
 
-  const expectedLength = timeline.length;
+  const sourceIndices = timeline.map((month) => monthIndices.get(month));
+  const alreadyAligned = sourceIndices.every((index, i) => index === i);
   data.dates = timeline;
 
-  if (!data.values || typeof data.values !== "object") {
-    data.values = {};
+  const ids = new Set([...Object.keys(data.values), ...data.cities.map((city) => city?.id).filter(Boolean)]);
+  for (const id of ids) {
+    const series = Array.isArray(data.values[id]) ? data.values[id] : [];
+    if (alreadyAligned && series.length === timeline.length) continue;
+    data.values[id] = sourceIndices.map((index) => index === undefined ? null : series[index] ?? null);
   }
-
-  const padSeries = (series) => {
-    const next = Array.isArray(series) ? series.slice(0, expectedLength) : [];
-    while (next.length < expectedLength) next.push(null);
-    return next;
-  };
-
-  Object.keys(data.values).forEach((key) => {
-    data.values[key] = padSeries(data.values[key]);
-  });
-
-  (data.cities || []).forEach((city) => {
-    if (!city || !city.id) return;
-    data.values[city.id] = padSeries(data.values[city.id]);
-  });
 
   return data;
 }
@@ -738,22 +707,6 @@ async function ensureSourceDataLoaded(sourceKey, { showStatus = false } = {}) {
   }
 }
 
-async function ensureHtml2CanvasLoaded() {
-  if (typeof window.html2canvas === "function") return true;
-  if (!html2canvasLoadPromise) {
-    html2canvasLoadPromise = loadScriptOnce(HTML2CANVAS_SCRIPT_URL).catch((error) => {
-      html2canvasLoadPromise = null;
-      throw error;
-    });
-  }
-  try {
-    await html2canvasLoadPromise;
-  } catch (error) {
-    return false;
-  }
-  return typeof window.html2canvas === "function";
-}
-
 function listAvailableSources() {
   return SOURCE_CONFIGS.filter((source) => {
     source.data = ensureSourceTimelineByDataAvailability(source.data);
@@ -859,7 +812,6 @@ function applyDataSource(sourceKey) {
   uiState.selectedStartMonth = null;
   uiState.selectedEndMonth = null;
   uiState.showDrawdownAnalysis = false;
-  uiState.showChartTable = true;
 
   buildCityMaps();
   const currentCityNameSet = new Set(raw.cities.map((city) => city.name));
@@ -1310,9 +1262,8 @@ function resolveResponsiveChartLayout(chartWidth) {
   };
 }
 
-function resolveXAxisLabelLayout(months, chartWidth, visibleStartIndex, visibleEndIndex) {
+function resolveXAxisLabelLayout(months, chartWidth, visibleStartIndex, visibleEndIndex, gridLayout) {
   const responsiveWidth = getResponsiveChartWidth(chartWidth);
-  const gridLayout = resolveChartGridLayout(chartWidth);
   const safeStart = clampNumber(
     Number.isInteger(visibleStartIndex) ? visibleStartIndex : 0,
     0,
@@ -1444,7 +1395,7 @@ function syncChartViewport({ resizeChart = true } = {}) {
   chartEl.style.height = `${chartHeight}px`;
 
   const overlayScale = clampNumber(
-    chartWidth / CHART_LAYOUT_BASE_WIDTH,
+    (chartWidth / CHART_LAYOUT_BASE_WIDTH) * (uiState.showDrawdownAnalysis ? 0.89 : 1),
     layout.overlayScaleMin,
     layout.overlayScaleMax,
   );
@@ -1905,22 +1856,6 @@ function ensureDistinctCityLineColors(rendered, minDistance = MIN_DISTINCT_SERIE
   });
 }
 
-function getLastFiniteInfo(values, dates) {
-  for (let i = values.length - 1; i >= 0; i -= 1) {
-    if (isFiniteNumber(values[i])) {
-      return { value: values[i], date: dates[i] };
-    }
-  }
-  return { value: null, date: null };
-}
-
-function getLastFiniteIndex(values) {
-  for (let i = values.length - 1; i >= 0; i -= 1) {
-    if (isFiniteNumber(values[i])) return i;
-  }
-  return -1;
-}
-
 function alignSeriesByMonths(dataset, series, months) {
   const monthToValue = new Map();
   dataset.dates.forEach((month, index) => {
@@ -1954,406 +1889,17 @@ function resolveCompareContext(selectedCityIds) {
   };
 }
 
-function calcPctChange(currentValue, baseValue) {
-  if (!isFiniteNumber(currentValue) || !isFiniteNumber(baseValue) || baseValue === 0) return null;
-  return ((currentValue / baseValue) - 1) * 100;
-}
-
-function findRecoverIndex(values, latestValue, historyEndIndex) {
-  if (!Array.isArray(values) || !isFiniteNumber(latestValue)) return -1;
-  if (!Number.isInteger(historyEndIndex) || historyEndIndex < 0) return -1;
-
-  const safeEndIndex = Math.min(historyEndIndex, values.length - 1);
-  const exactTolerance = Math.max(Math.abs(latestValue) * 0.00025, 0.01);
-  let firstFiniteIndex = -1;
-  let prevIndex = -1;
-  let prevValue = null;
-
-  for (let i = 0; i <= safeEndIndex; i += 1) {
-    const currValue = values[i];
-    if (!isFiniteNumber(currValue)) continue;
-
-    if (firstFiniteIndex < 0) {
-      firstFiniteIndex = i;
-      if (currValue >= latestValue || Math.abs(currValue - latestValue) <= exactTolerance) {
-        return i;
-      }
-      prevIndex = i;
-      prevValue = currValue;
-      continue;
-    }
-
-    if (Math.abs(currValue - latestValue) <= exactTolerance) {
-      return i;
-    }
-
-    if (isFiniteNumber(prevValue) && prevValue < latestValue && currValue >= latestValue) {
-      const prevDiff = Math.abs(prevValue - latestValue);
-      const currDiff = Math.abs(currValue - latestValue);
-      return prevDiff <= currDiff ? prevIndex : i;
-    }
-
-    prevIndex = i;
-    prevValue = currValue;
-  }
-
-  if (firstFiniteIndex < 0) return -1;
-
-  let nearestIndex = -1;
-  let nearestDiff = Number.POSITIVE_INFINITY;
-  for (let i = firstFiniteIndex; i <= safeEndIndex; i += 1) {
-    const value = values[i];
-    if (!isFiniteNumber(value)) continue;
-    const diff = Math.abs(value - latestValue);
-    if (diff < nearestDiff) {
-      nearestDiff = diff;
-      nearestIndex = i;
-    }
-  }
-  return nearestIndex;
-}
-
 function getOverlayColumnRatios(isCrossSource) {
   return isCrossSource
     ? [0.31, 0.175, 0.17, 0.17, 0.175]
     : [0.25, 0.19, 0.19, 0.19, 0.18];
 }
 
-function decorateDrawdownForViewport(
-  drawdown,
-  normalizedAll,
-  monthsAll,
-  viewportStartOffset,
-  viewportEndOffset,
-) {
-  if (!drawdown) return null;
-
-  const toGlobalIndex = (localIndex) => localIndex + viewportStartOffset;
-  const peakGlobalIndex = toGlobalIndex(drawdown.peakIndex);
-  const latestGlobalIndex = toGlobalIndex(drawdown.latestIndex);
-
-  let recoverGlobalIndex = findRecoverIndex(
-    normalizedAll,
-    drawdown.latestValue,
-    Math.max(0, latestGlobalIndex - 1),
-  );
-  if (!Number.isInteger(recoverGlobalIndex) || recoverGlobalIndex < 0) {
-    recoverGlobalIndex = toGlobalIndex(drawdown.recoverIndex);
-  }
-
-  const visibleStart = clampNumber(viewportStartOffset, 0, monthsAll.length - 1);
-  const visibleEnd = clampNumber(viewportEndOffset, visibleStart, monthsAll.length - 1);
-  const latestVisibleIndex = clampNumber(latestGlobalIndex, visibleStart, visibleEnd);
-  const recoverDisplayIndex = clampNumber(recoverGlobalIndex, visibleStart, latestVisibleIndex);
-
-  const recoverMonth =
-    recoverGlobalIndex >= 0 && recoverGlobalIndex < monthsAll.length
-      ? monthsAll[recoverGlobalIndex]
-      : drawdown.recoverMonth;
-  const recoverDisplayMonth =
-    monthsAll[recoverDisplayIndex] || recoverMonth || drawdown.recoverMonth;
-  const midIndex = Math.round((recoverDisplayIndex + latestVisibleIndex) / 2);
-
-  return {
-    ...drawdown,
-    peakIndex: peakGlobalIndex,
-    peakMonth: monthsAll[peakGlobalIndex] || drawdown.peakMonth,
-    latestIndex: latestGlobalIndex,
-    latestMonth: monthsAll[latestGlobalIndex] || drawdown.latestMonth,
-    recoverIndex: recoverGlobalIndex,
-    recoverMonth,
-    recoverDisplayIndex,
-    recoverDisplayMonth,
-    recoverOutsideViewport: recoverGlobalIndex < visibleStart,
-    midIndex,
-    midMonth: monthsAll[midIndex] || drawdown.midMonth,
-  };
-}
-
-function buildDrawdownHorizontalLayout(
-  drawdown,
-  {
-    visibleStartIndex = 0,
-    visibleEndIndex = 0,
-    plotWidthPx = 1,
-    halfGapPx = 22,
-  } = {},
-) {
-  if (!drawdown) return null;
-  const rawStartIndex = Number.isInteger(drawdown.recoverDisplayIndex)
-    ? drawdown.recoverDisplayIndex
-    : drawdown.recoverIndex;
-  if (!Number.isInteger(rawStartIndex) || !Number.isInteger(drawdown.latestIndex)) return null;
-
-  const safeVisibleStart = Math.max(0, Number.isInteger(visibleStartIndex) ? visibleStartIndex : 0);
-  const safeVisibleEnd = Math.max(
-    safeVisibleStart,
-    Number.isInteger(visibleEndIndex) ? visibleEndIndex : safeVisibleStart,
-  );
-  const endIndex = Math.round(
-    clampNumber(drawdown.latestIndex, safeVisibleStart, safeVisibleEnd),
-  );
-  if (rawStartIndex >= endIndex) return null;
-
-  const startIndex = Math.round(
-    clampNumber(rawStartIndex, safeVisibleStart, endIndex - 1),
-  );
-  const span = endIndex - startIndex;
-  if (span < 1) return null;
-
-  const labelCenterIndex = Math.round((startIndex + endIndex) / 2);
-  const visibleSpan = Math.max(1, safeVisibleEnd - safeVisibleStart);
-  const pxPerMonth = Math.max(1, plotWidthPx / visibleSpan);
-  const halfGapMonthByPx = Math.max(1, Math.ceil(halfGapPx / pxPerMonth));
-  const maxHalfGapByData = Math.max(1, Math.floor((span - 1) / 2));
-  const halfGap = Math.min(maxHalfGapByData, halfGapMonthByPx);
-
-  let leftBreakIndex = Math.max(startIndex, labelCenterIndex - halfGap);
-  let rightBreakIndex = Math.min(endIndex, labelCenterIndex + halfGap);
-  if (leftBreakIndex >= rightBreakIndex) {
-    leftBreakIndex = Math.max(startIndex, labelCenterIndex - 1);
-    rightBreakIndex = Math.min(endIndex, labelCenterIndex + 1);
-  }
-
-  if (leftBreakIndex <= startIndex && span >= 3) {
-    leftBreakIndex = startIndex + 1;
-  }
-  if (rightBreakIndex >= endIndex && span >= 3) {
-    rightBreakIndex = endIndex - 1;
-  }
-
-  return {
-    startIndex,
-    endIndex,
-    labelCenterIndex,
-    halfGapMonths: halfGap,
-    leftBreakIndex,
-    rightBreakIndex,
-  };
-}
-
-function resolveHorizontalBreaksForLabel(startIndex, endIndex, labelCenterIndex, halfGapMonths) {
-  let leftBreakIndex = Math.max(startIndex, labelCenterIndex - halfGapMonths);
-  let rightBreakIndex = Math.min(endIndex, labelCenterIndex + halfGapMonths);
-  if (leftBreakIndex >= rightBreakIndex) {
-    leftBreakIndex = Math.max(startIndex, labelCenterIndex - 1);
-    rightBreakIndex = Math.min(endIndex, labelCenterIndex + 1);
-  }
-
-  const span = endIndex - startIndex;
-  if (leftBreakIndex <= startIndex && span >= 3) {
-    leftBreakIndex = startIndex + 1;
-  }
-  if (rightBreakIndex >= endIndex && span >= 3) {
-    rightBreakIndex = endIndex - 1;
-  }
-
-  return {
-    leftBreakIndex,
-    rightBreakIndex,
-  };
-}
-
-function resolveRecoverLabelLayoutAvoidPeak(
-  horizontalLayout,
-  drawdown,
-  months,
-  toPixelCoord,
-  peakLabelRects,
-  chartBounds,
-  recoverLabelBox,
-  avoidRects = [],
-) {
-  if (
-    !horizontalLayout ||
-    !drawdown ||
-    !Array.isArray(months) ||
-    months.length === 0 ||
-    typeof toPixelCoord !== "function" ||
-    !Array.isArray(peakLabelRects) ||
-    !recoverLabelBox
-  ) {
-    return horizontalLayout;
-  }
-
-  const { startIndex, endIndex, labelCenterIndex } = horizontalLayout;
-  const halfGapMonths = Math.max(1, Number(horizontalLayout.halfGapMonths) || 1);
-  if (
-    !Number.isInteger(startIndex) ||
-    !Number.isInteger(endIndex) ||
-    !Number.isInteger(labelCenterIndex) ||
-    startIndex >= endIndex
-  ) {
-    return horizontalLayout;
-  }
-
-  const candidateIndices = [labelCenterIndex];
-  const maxDelta = Math.max(labelCenterIndex - startIndex, endIndex - labelCenterIndex);
-  for (let delta = 1; delta <= maxDelta; delta += 1) {
-    const left = labelCenterIndex - delta;
-    const right = labelCenterIndex + delta;
-    if (left >= startIndex) candidateIndices.push(left);
-    if (right <= endIndex) candidateIndices.push(right);
-  }
-  if (Number.isInteger(halfGapMonths) && halfGapMonths > 1) {
-    const leftJump = labelCenterIndex - halfGapMonths;
-    const rightJump = labelCenterIndex + halfGapMonths;
-    if (leftJump >= startIndex) candidateIndices.unshift(leftJump);
-    if (rightJump <= endIndex) candidateIndices.unshift(rightJump);
-  }
-
-  function countConflicts(recoverRect) {
-    if (!recoverRect) {
-      return {
-        peakCount: 0,
-        labelCount: 0,
-      };
-    }
-    let peakCount = 0;
-    for (const peakRect of peakLabelRects) {
-      if (!peakRect) continue;
-      if (rectsOverlap(recoverRect, peakRect, 10)) {
-        peakCount += 1;
-        continue;
-      }
-
-      const recoverCenterX = recoverRect.x + recoverRect.width / 2;
-      const peakCenterX = peakRect.x + peakRect.width / 2;
-      const dx = Math.abs(recoverCenterX - peakCenterX);
-      const recoverBottom = recoverRect.y + recoverRect.height;
-      const peakBottom = peakRect.y + peakRect.height;
-      const verticalGap = Math.max(
-        peakRect.y - recoverBottom,
-        recoverRect.y - peakBottom,
-        0,
-      );
-
-      const nearX = dx <= Math.max(recoverRect.width, peakRect.width) * 0.5;
-      const nearY = verticalGap <= 14;
-      if (nearX && nearY) {
-        peakCount += 1;
-      }
-    }
-
-    let labelCount = 0;
-    if (Array.isArray(avoidRects)) {
-      for (const occupiedRect of avoidRects) {
-        if (!occupiedRect) continue;
-        if (rectsOverlap(recoverRect, occupiedRect, 5)) {
-          labelCount += 1;
-        }
-      }
-    }
-
-    return {
-      peakCount,
-      labelCount,
-    };
-  }
-
-  let bestCandidate = null;
-  for (const candidateIndex of candidateIndices) {
-    const month = months[candidateIndex];
-    if (!month) continue;
-    const anchor = toPixelCoord(month, drawdown.latestValue);
-    if (!anchor) continue;
-
-    const rect = buildLabelRect({
-      anchorX: anchor.x,
-      anchorY: anchor.y,
-      width: recoverLabelBox.width + 8,
-      height: recoverLabelBox.height + 6,
-      position: "inside",
-      offsetX: 0,
-      offsetY: 0,
-    });
-    const conflict = countConflicts(rect);
-    const overflow = calcRectOverflow(rect, chartBounds);
-    const distance = Math.abs(candidateIndex - labelCenterIndex);
-    const score =
-      conflict.peakCount * 100000 +
-      conflict.labelCount * 130000 +
-      overflow * 1200 +
-      distance;
-
-    if (!bestCandidate || score < bestCandidate.score) {
-      bestCandidate = {
-        score,
-        candidateIndex,
-        peakCount: conflict.peakCount,
-        labelCount: conflict.labelCount,
-        overflow,
-      };
-    }
-
-    if (conflict.peakCount === 0 && conflict.labelCount === 0 && overflow === 0 && distance > 0) {
-      break;
-    }
-  }
-
-  if (!bestCandidate || bestCandidate.candidateIndex === labelCenterIndex) {
-    return horizontalLayout;
-  }
-
-  const breaks = resolveHorizontalBreaksForLabel(
-    startIndex,
-    endIndex,
-    bestCandidate.candidateIndex,
-    halfGapMonths,
-  );
-  return {
-    ...horizontalLayout,
-    labelCenterIndex: bestCandidate.candidateIndex,
-    leftBreakIndex: breaks.leftBreakIndex,
-    rightBreakIndex: breaks.rightBreakIndex,
-  };
-}
-
-function findDrawdownAnalysis(values, months) {
-  const latestIndex = getLastFiniteIndex(values);
-  if (latestIndex <= 0) return null;
-
-  const latestValue = values[latestIndex];
-  let peakValue = Number.NEGATIVE_INFINITY;
-  let peakIndex = -1;
-
-  for (let i = 0; i < latestIndex; i += 1) {
-    const value = values[i];
-    if (!isFiniteNumber(value)) continue;
-    if (value > peakValue) {
-      peakValue = value;
-      peakIndex = i;
-    }
-  }
-
-  if (peakIndex < 0 || !isFiniteNumber(peakValue)) return null;
-
-  const drawdownPct = calcPctChange(latestValue, peakValue);
-  if (!isFiniteNumber(drawdownPct) || drawdownPct > -10) return null;
-
-  const recoverIndex = findRecoverIndex(values, latestValue, Math.max(0, latestIndex - 1));
-  if (recoverIndex < 0) return null;
-
-  const midIndex = Math.floor((recoverIndex + latestIndex) / 2);
-  return {
-    peakIndex,
-    peakMonth: months[peakIndex],
-    peakValue,
-    latestIndex,
-    latestMonth: months[latestIndex],
-    latestValue,
-    recoverIndex,
-    recoverMonth: months[recoverIndex],
-    midIndex,
-    midMonth: months[midIndex],
-    drawdownPct,
-  };
-}
-
 function updateDrawdownButton(eligibleCount) {
   const enabled = eligibleCount > 0;
 
   drawdownBtn.disabled = !enabled;
+  drawdownBtn.setAttribute("aria-pressed", String(enabled && uiState.showDrawdownAnalysis));
   drawdownBtn.classList.toggle("enabled", enabled);
 
   if (!enabled) {
@@ -2368,11 +1914,9 @@ function updateDrawdownButton(eligibleCount) {
 
 function updateChartTableButton(eligibleCount) {
   const enabled = eligibleCount > 0;
-  if (!enabled) {
-    uiState.showChartTable = false;
-  }
 
   chartTableBtn.disabled = !enabled;
+  chartTableBtn.setAttribute("aria-pressed", String(enabled && uiState.showChartTable));
   chartTableBtn.classList.toggle("enabled", enabled);
 
   if (!enabled) {
@@ -2423,7 +1967,10 @@ function formatOverlayCityCellHtml(row, isCrossSource) {
 }
 
 function renderChartStatsOverlay(rows, startMonth, endMonth) {
-  if (!uiState.showChartTable || !Array.isArray(rows) || rows.length === 0) {
+  chartStatsOverlayEl.classList.remove("is-docked");
+  const narrowAnalysis = chart.getWidth() < 620 && rows.length > 1 &&
+    uiState.showDrawdownAnalysis && rows.some(row => row.drawdown);
+  if ((!uiState.showChartTable && !narrowAnalysis) || rows.length === 0) {
     chartStatsOverlayEl.classList.remove("show");
     chartStatsOverlayEl.classList.remove("is-cross-source");
     chartStatsOverlayEl.innerHTML = "";
@@ -2450,21 +1997,27 @@ function renderChartStatsOverlay(rows, startMonth, endMonth) {
     return aCityName.localeCompare(bCityName, "zh-CN");
   });
 
-  const colRatios = getOverlayColumnRatios(isCrossSource);
+  const compact = narrowAnalysis && !uiState.showChartTable;
+  const colRatios = compact ? [0.24, 0.26, 0.24, 0.26] : getOverlayColumnRatios(isCrossSource);
   const colGroupHtml = `<colgroup>${colRatios
     .map((ratio) => `<col style="width:${(ratio * 100).toFixed(2)}%">`)
     .join("")}</colgroup>`;
 
   const bodyRows = orderedRows
     .map((row) => {
-      const recoverText = row.recoverMonth ? row.recoverMonth.replace("-", ".") : "-";
+      const recoverText = row.recoverMonth ? formatMonthDot(row.recoverMonth) : "—";
       const drawdownText = isFiniteNumber(row.drawdownFromPeakPct)
-        ? `${Math.abs(row.drawdownFromPeakPct).toFixed(1)}%`
-        : "-";
+        ? `${Math.abs(row.drawdownFromPeakPct).toFixed(1)}%` : "—";
+      const peakDate = formatMonthDot(row.peakDate);
+      const peak = compact ? peakDate : formatNumber(row.peakValue, 1) +
+        (narrowAnalysis ? `<br><span class="peak-date">${peakDate}</span>` : "");
+      const title = chart.getWidth() < 620 && isCrossSource
+        ? `<span class="chart-stats-city-main">${escapeHtml(row.sourceLabel)}</span>`
+        : formatOverlayCityCellHtml(row, isCrossSource);
       return `<tr>
-        <td>${formatOverlayCityCellHtml(row, isCrossSource)}</td>
-        <td>${formatNumber(row.peakValue, 1)}</td>
-        <td>${formatNumber(row.latestValue, 1)}</td>
+        <td>${title}</td>
+        <td>${peak}</td>
+        ${compact ? "" : `<td>${formatNumber(row.latestValue, 1)}</td>`}
         <td>${drawdownText}</td>
         <td>${recoverText}</td>
       </tr>`;
@@ -2481,9 +2034,9 @@ function renderChartStatsOverlay(rows, startMonth, endMonth) {
     ${colGroupHtml}
     <thead>
       <tr>
-        <th><span class="chart-stats-th-text">${headerLabel}</span></th>
-        <th><span class="chart-stats-th-text">最高位置</span></th>
-        <th><span class="chart-stats-th-text">当前位置</span></th>
+        <th><span class="chart-stats-th-text">${chart.getWidth() < 620 ? (isCrossSource ? "数据源" : "城市") : escapeHtml(headerLabel)}</span></th>
+        <th><span class="chart-stats-th-text">${compact ? "峰值月份" : "最高位置"}</span></th>
+        ${compact ? "" : '<th><span class="chart-stats-th-text">当前位置</span></th>'}
         <th><span class="chart-stats-th-text">累计跌幅</span></th>
         <th><span class="chart-stats-th-text">跌回</span></th>
       </tr>
@@ -2493,6 +2046,13 @@ function renderChartStatsOverlay(rows, startMonth, endMonth) {
   <div class="chart-stats-note">*数据来源：${sourceNoteText}</div>
   <div class="chart-stats-note">*图表制作：公众号 - 一座独立屋</div>
   `;
+  chartStatsOverlayEl.querySelectorAll("tbody tr").forEach((tr, i) => {
+    tr.style.setProperty("--line-ink", orderedRows[i].ink);
+    tr.style.setProperty("--line-color", orderedRows[i].color);
+  });
+  if (compact) {
+    chartStatsOverlayEl.querySelectorAll(":scope > div").forEach(el => el.remove());
+  }
   chartStatsOverlayEl.classList.add("show");
   chartStatsOverlayEl.classList.toggle("is-cross-source", isCrossSource);
   syncChartViewport({ resizeChart: false });
@@ -2504,14 +2064,15 @@ function renderSummaryTable(rows) {
     const tr = document.createElement("tr");
     const cells = [
       row.name,
-      formatNumber(row.baseRaw, 2),
+      formatNumber(row.baseValue, 2),
       `${formatNumber(row.peakValue, 1)} (${row.peakDate || "-"})`,
       `${formatNumber(row.latestValue, 1)} (${row.latestDate || "-"})`,
       formatPercent(row.momPct, 1),
       formatPercent(row.yoyPct, 1),
       formatPercent(row.drawdownFromPeakPct, 1),
+      row.recoverMonth || "—",
     ];
-    tr.innerHTML = cells.map((cell) => `<td>${cell}</td>`).join("");
+    tr.innerHTML = cells.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("");
     summaryBodyEl.appendChild(tr);
   }
 }
@@ -2534,342 +2095,53 @@ function loadImageByURL(url) {
   });
 }
 
-async function captureChartStageSnapshot(pixelRatio = 2) {
-  if (!chartStageEl) return null;
-  if (typeof window.html2canvas !== "function") return null;
-
-  const stageRect = chartStageEl.getBoundingClientRect();
-  if (!stageRect.width || !stageRect.height) return null;
-  const chartTheme = getActiveChartThemeStyle();
-  const option = chart.getOption?.() || {};
-  const toolboxConfig = Array.isArray(option.toolbox) ? option.toolbox[0] : option.toolbox;
-  const toolboxShow = toolboxConfig ? toolboxConfig.show !== false : false;
-  const sliderDataZoom = Array.isArray(option.dataZoom)
-    ? option.dataZoom.find((item) => item?.type === "slider")
-    : null;
-  const sliderShow = sliderDataZoom ? sliderDataZoom.show !== false : false;
-
-  if (toolboxShow) {
-    chart.setOption(
-      {
-        toolbox: {
-          show: false,
-        },
-      },
-      { lazyUpdate: false },
-    );
-  }
-
-  if (sliderDataZoom && sliderShow) {
-    chart.setOption(
-      {
-        dataZoom: [
-          {
-            type: "slider",
-            show: false,
-          },
-        ],
-      },
-      { lazyUpdate: false },
-    );
-  }
-
-  let stageCanvas = null;
-  try {
-    if (toolboxShow || (sliderDataZoom && sliderShow)) {
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    }
-    stageCanvas = await window.html2canvas(chartStageEl, {
-      backgroundColor: chartTheme.chartBackground,
-      scale: pixelRatio,
-      useCORS: true,
-      logging: false,
-    });
-  } finally {
-    if (toolboxShow) {
-      chart.setOption(
-        {
-          toolbox: {
-            show: true,
-          },
-        },
-        { lazyUpdate: false },
-      );
-    }
-    if (sliderDataZoom && sliderShow) {
-      chart.setOption(
-        {
-          dataZoom: [
-            {
-              type: "slider",
-              show: true,
-            },
-          ],
-        },
-        { lazyUpdate: false },
-      );
-    }
-  }
-
-  if (!stageCanvas) return null;
-  return {
-    dataURL: stageCanvas.toDataURL("image/png"),
-  };
-}
-
-function drawOverlaySummaryOnCanvas(ctx, canvasWidth, canvasHeight, exportContext) {
-  if (!uiState.showChartTable || !exportContext) return;
-  const rows = Array.isArray(exportContext.visibleSummaryRows)
-    ? exportContext.visibleSummaryRows
-    : [];
-  if (rows.length === 0) return;
-
-  const { isCrossSource, headerLabel, sourceNoteText } = resolveOverlayPresentation(rows);
-  const rangeStartSegments = getOverlayMonthTextSegments(exportContext.startMonth);
-  const rangeEndSegments = getOverlayMonthTextSegments(exportContext.endMonth);
-  const baseValueSegments = [
-    ...getOverlayMonthTextSegments(exportContext.startMonth),
-    { text: "＝", isDigit: false },
-    { text: "100", isDigit: true },
-  ];
-
-  const orderedRows = [...rows].sort((a, b) => {
-    const aCityName = String(a.cityName || a.name || "");
-    const bCityName = String(b.cityName || b.name || "");
-    const aRank = OVERLAY_CITY_ORDER_INDEX.has(aCityName)
-      ? OVERLAY_CITY_ORDER_INDEX.get(aCityName)
-      : Number.MAX_SAFE_INTEGER;
-    const bRank = OVERLAY_CITY_ORDER_INDEX.has(bCityName)
-      ? OVERLAY_CITY_ORDER_INDEX.get(bCityName)
-      : Number.MAX_SAFE_INTEGER;
-    if (aRank !== bRank) return aRank - bRank;
-    return aCityName.localeCompare(bCityName, "zh-CN");
-  });
-
-  const chartRect = chartEl.getBoundingClientRect();
-  const overlayRect = chartStatsOverlayEl.getBoundingClientRect();
-  if (!chartRect.width || !chartRect.height || !overlayRect.width || !overlayRect.height) return;
-
-  const scaleX = canvasWidth / chartRect.width;
-  const scaleY = canvasHeight / chartRect.height;
-  const boxX = (overlayRect.left - chartRect.left) * scaleX;
-  const boxY = (overlayRect.top - chartRect.top) * scaleY;
-  const boxW = overlayRect.width * scaleX;
-  const tableScale = isCrossSource ? 1.275 : 1.2075;
-  const tableW = boxW * tableScale;
-  const tableDelta = tableW - boxW;
-  const tableX = isCrossSource
-    ? boxX - tableDelta * 0.35
-    : boxX - tableDelta / 2;
-  const centerX = tableX + tableW / 2;
-  const fontFamily = '"STKaiti","Kaiti SC","KaiTi","BiauKai",serif';
-  const chartTheme = getActiveChartThemeStyle();
-
-  const mainFontSize = Math.max(16, Math.round(19 * scaleY));
-  const subFontSize = Math.max(12, Math.round(13 * scaleY));
-  const cellFontSize = Math.max(12, Math.round(13 * scaleY * OVERLAY_TABLE_SCALE));
-  const noteFontSize = Math.max(10, Math.round(12 * scaleY));
-  const titleColor = chartTheme.overlayTitleColor;
-  const lineColor = chartTheme.overlayLineColor;
-
-  let cursorY = boxY;
-  ctx.fillStyle = titleColor;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "top";
-
-  ctx.font = `700 ${mainFontSize}px ${fontFamily}`;
-  ctx.fillText("二手住宅价格指数：热点城市", centerX, cursorY);
-  cursorY += Math.round(mainFontSize * 1.24);
-
-  ctx.font = `400 ${subFontSize}px ${fontFamily}`;
-  const digitDropY = Math.max(0.5, subFontSize * 0.05);
-  const rangeSeparator = "－";
-  const rangeSeparatorWidth = ctx.measureText(rangeSeparator).width;
-  const rangeStartWidth = measureOverlayTextSegments(ctx, rangeStartSegments);
-  const rangeEndWidth = measureOverlayTextSegments(ctx, rangeEndSegments);
-  const rangeTotalWidth = rangeStartWidth + rangeSeparatorWidth + rangeEndWidth;
-  let rangeCursorX = centerX - rangeTotalWidth / 2;
-  ctx.textAlign = "left";
-  rangeCursorX += drawOverlayTextSegments(
-    ctx,
-    rangeCursorX,
-    cursorY,
-    rangeStartSegments,
-    digitDropY,
-  );
-  ctx.fillText(rangeSeparator, rangeCursorX, cursorY);
-  rangeCursorX += rangeSeparatorWidth;
-  drawOverlayTextSegments(ctx, rangeCursorX, cursorY, rangeEndSegments, digitDropY);
-  ctx.textAlign = "center";
-  cursorY += Math.round(subFontSize * 1.24);
-  ctx.textAlign = "left";
-  const basePrefix = "定基";
-  const prefixWidth = ctx.measureText(basePrefix).width;
-  const valueWidth = measureOverlayTextSegments(ctx, baseValueSegments);
-  const baseGap = Math.max(1, subFontSize * 0.08);
-  const baseStartX = centerX - (prefixWidth + baseGap + valueWidth) / 2;
-  const prefixNudgeY = -(subFontSize * 0.04);
-  ctx.fillText(basePrefix, baseStartX, cursorY + prefixNudgeY);
-  drawOverlayTextSegments(ctx, baseStartX + prefixWidth + baseGap, cursorY, baseValueSegments, digitDropY);
-  ctx.textAlign = "center";
-  cursorY += Math.round(subFontSize * 1.2);
-
-  const header = [headerLabel, "最高位置", "当前位置", "累计跌幅", "跌回"];
-  const colRatios = getOverlayColumnRatios(isCrossSource);
-  const colWidths = colRatios.map((ratio) => ratio * tableW);
-  const rowHeight = Math.max(18, Math.round(cellFontSize * 1.35));
-  const headerHeight = Math.max(19, Math.round(cellFontSize * 1.42));
-  const topY = cursorY;
-
-  ctx.strokeStyle = lineColor;
-  ctx.lineWidth = Math.max(1, Math.round(scaleY));
-  ctx.beginPath();
-  ctx.moveTo(tableX, topY);
-  ctx.lineTo(tableX + tableW, topY);
-  ctx.stroke();
-
-  const headerBottomY = topY + headerHeight;
-  ctx.beginPath();
-  ctx.moveTo(tableX, headerBottomY);
-  ctx.lineTo(tableX + tableW, headerBottomY);
-  ctx.stroke();
-
-  ctx.font = `700 ${cellFontSize}px ${fontFamily}`;
-  ctx.fillStyle = chartTheme.overlayTextColor;
-  ctx.textBaseline = "middle";
-  let runningX = tableX;
-  const headerTextY = topY + headerHeight / 2 - Math.max(0.5, cellFontSize * 0.05);
-  for (let i = 0; i < header.length; i += 1) {
-    const midX = runningX + colWidths[i] / 2;
-    ctx.fillText(header[i], midX, headerTextY);
-    runningX += colWidths[i];
-  }
-  ctx.textBaseline = "top";
-
-  ctx.font = `400 ${cellFontSize}px ${fontFamily}`;
-  orderedRows.forEach((row, index) => {
-    const rowTop = headerBottomY + index * rowHeight;
-    const rowBottom = rowTop + rowHeight;
-    const recoverText = row.recoverMonth ? row.recoverMonth.replace("-", ".") : "-";
-    const drawdownText = isFiniteNumber(row.drawdownFromPeakPct)
-      ? `${Math.abs(row.drawdownFromPeakPct).toFixed(1)}%`
-      : "-";
-    const cityName = row.cityName || row.name || "-";
-    const sourceLabel = isCrossSource ? String(row.sourceLabel || "") : "";
-    const cells = [cityName, formatNumber(row.peakValue, 1), formatNumber(row.latestValue, 1), drawdownText, recoverText];
-
-    let colStartX = tableX;
-    for (let i = 0; i < cells.length; i += 1) {
-      const midX = colStartX + colWidths[i] / 2;
-      const rowTextY = rowTop + Math.round((rowHeight - cellFontSize) / 2) - 1;
-      if (i === 0 && sourceLabel) {
-        const mainText = cityName;
-        const subText = `（${sourceLabel}）`;
-        const mainFont = `400 ${cellFontSize}px ${fontFamily}`;
-        const subFontSize = Math.max(10, Math.round(cellFontSize * 0.82));
-        const subFont = `400 ${subFontSize}px ${fontFamily}`;
-
-        ctx.textAlign = "center";
-        ctx.font = mainFont;
-        const mainWidth = ctx.measureText(mainText).width;
-        ctx.fillStyle = chartTheme.overlayTextColor;
-        ctx.fillText(mainText, midX, rowTextY);
-
-        ctx.textAlign = "left";
-        ctx.font = subFont;
-        ctx.fillStyle = chartTheme.overlaySubTextColor;
-        ctx.fillText(
-          subText,
-          midX + mainWidth / 2 + 2,
-          rowTextY + Math.max(0, Math.round((cellFontSize - subFontSize) * 0.45)),
-        );
-        ctx.fillStyle = chartTheme.overlayTextColor;
-        ctx.textAlign = "center";
-        ctx.font = mainFont;
-      } else {
-        ctx.fillText(String(cells[i]), midX, rowTextY);
-      }
-      colStartX += colWidths[i];
-    }
-
-    if (index === orderedRows.length - 1) {
-      ctx.beginPath();
-      ctx.moveTo(tableX, rowBottom);
-      ctx.lineTo(tableX + tableW, rowBottom);
-      ctx.stroke();
-    }
-  });
-
-  cursorY = headerBottomY + orderedRows.length * rowHeight + Math.round(8 * scaleY);
-  ctx.font = `400 ${noteFontSize}px ${fontFamily}`;
-  ctx.textAlign = "left";
-  ctx.fillStyle = titleColor;
-  const noteLeftX = tableX - noteFontSize * 1.5;
-  ctx.fillText(`*数据来源：${sourceNoteText}`, noteLeftX, cursorY);
-  ctx.fillText(
-    "*图表制作：公众号 - 一座独立屋",
-    noteLeftX,
-    cursorY + Math.round(noteFontSize * 1.35),
-  );
-}
-
 async function exportCurrentChartImage(pixelRatio = 2, label = "标准清晰") {
   if (!latestRenderContext) {
     setStatus("暂无可导出的图表，请先生成。", true);
     return;
   }
-
-  if (typeof window.html2canvas !== "function") {
-    await ensureHtml2CanvasLoaded();
-  }
-
-  let stageSnapshot = null;
+  await waitForChartFonts();
+  const snapshot = latestRenderContext;
+  if (!snapshot) return;
   try {
-    stageSnapshot = await captureChartStageSnapshot(pixelRatio);
-  } catch (error) {
-    stageSnapshot = null;
-  }
-
-  if (stageSnapshot?.dataURL) {
+    const stage = chartStageEl.getBoundingClientRect();
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(stage.width * pixelRatio);
+    canvas.height = Math.round(stage.height * pixelRatio);
+    const ctx = canvas.getContext("2d");
+    const backgroundColor = getActiveChartThemeStyle().chartBackground;
+    ctx.scale(pixelRatio, pixelRatio);
+    ctx.fillStyle = backgroundColor;
+    ctx.fillRect(0, 0, stage.width, stage.height);
+    const chartURL = chart.getDataURL({
+      type: "png", pixelRatio, backgroundColor, excludeComponents: ["toolbox", "dataZoom"],
+    });
+    const image = await loadImageByURL(chartURL);
+    if (snapshot !== latestRenderContext) {
+      setStatus("图表已变化，请按当前区间重新导出。", true);
+      return;
+    }
+    ctx.drawImage(image, 0, 0, chart.getWidth(), chart.getHeight());
+    drawChartSummary(ctx, stage, chartStatsOverlayEl, getActiveChartThemeStyle().overlayLineColor);
     const suffix = pixelRatio >= 4 ? "-ultra-hd" : "";
-    const filename = `house-price-base100-${latestRenderContext.startMonth}-to-${latestRenderContext.endMonth}${suffix}.png`;
-    downloadByDataURL(stageSnapshot.dataURL, filename);
-    setStatus(`图片已导出（${label}，与当前页面显示一致）。`, false);
-    return;
+    const filename = `house-price-base100-${snapshot.startMonth}-to-${snapshot.endMonth}${suffix}.png`;
+    downloadByDataURL(canvas.toDataURL("image/png"), filename);
+    setStatus(`图片已导出（${label}，含当前分析与表格设置）。`, false);
+  } catch {
+    setStatus("导出失败，请重试或选择标准清晰度。", true);
   }
+}
 
-  const chartTheme = getActiveChartThemeStyle();
-  const chartDataUrl = chart.getDataURL({
-    type: "png",
-    pixelRatio,
-    backgroundColor: chartTheme.chartBackground,
-    excludeComponents: ["toolbox", "dataZoom"],
-  });
-  let chartImage;
-  try {
-    chartImage = await loadImageByURL(chartDataUrl);
-  } catch (error) {
-    setStatus("导出失败，请重试。", true);
-    return;
-  }
-
-  const canvas = document.createElement("canvas");
-  canvas.width = chartImage.width;
-  canvas.height = chartImage.height;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) {
-    setStatus("导出失败：无法创建画布。", true);
-    return;
-  }
-  ctx.fillStyle = chartTheme.chartBackground;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(chartImage, 0, 0);
-  drawOverlaySummaryOnCanvas(ctx, canvas.width, canvas.height, latestRenderContext);
-
-  const suffix = pixelRatio >= 4 ? "-ultra-hd" : "";
-  const filename = `house-price-base100-${latestRenderContext.startMonth}-to-${latestRenderContext.endMonth}${suffix}.png`;
-  downloadByDataURL(canvas.toDataURL("image/png"), filename);
-  setStatus(`图片已导出（${label}，含当前分析与表格设置）。`, false);
+function getOverlayBounds() {
+  if (!chartStatsOverlayEl.classList.contains("show")) return null;
+  const origin = chartEl.getBoundingClientRect();
+  const box = chartStatsOverlayEl.getBoundingClientRect();
+  const table = chartStatsOverlayEl.querySelector("table").getBoundingClientRect();
+  return {
+    left: Math.min(box.left, table.left) - origin.left,
+    right: Math.max(box.right, table.right) - origin.left,
+    top: box.top - origin.top, bottom: box.bottom - origin.top,
+  };
 }
 
 function getTextMeasureContext() {
@@ -2880,688 +2152,14 @@ function getTextMeasureContext() {
   return textMeasureContext;
 }
 
-function estimateLabelBox(lines, fontSize, padding, fontWeight = 700) {
-  const safeLines = Array.isArray(lines) && lines.length > 0 ? lines : [""];
-  const safePadding = Array.isArray(padding) && padding.length === 2 ? padding : [2, 4];
-  const measureCtx = getTextMeasureContext();
-  let maxLineWidth = 0;
-  if (measureCtx) {
-    measureCtx.font = `${fontWeight} ${fontSize}px ${CHART_FONT_FAMILY}`;
-    safeLines.forEach((line) => {
-      maxLineWidth = Math.max(maxLineWidth, measureCtx.measureText(String(line)).width);
-    });
-  } else {
-    const fallbackWidth = Math.max(...safeLines.map((line) => String(line).length), 1);
-    maxLineWidth = fallbackWidth * fontSize;
-  }
-  const lineHeight = Math.max(fontSize + 2, Math.round(fontSize * 1.2));
-  return {
-    width: Math.ceil(maxLineWidth + safePadding[1] * 2),
-    height: Math.ceil(lineHeight * safeLines.length + safePadding[0] * 2),
-  };
-}
-
-function buildLabelRect({
-  anchorX,
-  anchorY,
-  width,
-  height,
-  position = "top",
-  distance = 0,
-  offsetX = 0,
-  offsetY = 0,
-}) {
-  let x = anchorX - width / 2 + offsetX;
-  let y = anchorY + offsetY;
-
-  if (position === "top") {
-    y = y - distance - height;
-  } else if (position === "bottom") {
-    y = y + distance;
-  } else {
-    y = y - height / 2;
-  }
-
-  return {
-    x,
-    y,
-    width,
-    height,
-  };
-}
-
-function calcRectOverflow(rect, bounds) {
-  const overflowLeft = Math.max(0, bounds.left - rect.x);
-  const overflowRight = Math.max(0, rect.x + rect.width - bounds.right);
-  const overflowTop = Math.max(0, bounds.top - rect.y);
-  const overflowBottom = Math.max(0, rect.y + rect.height - bounds.bottom);
-  return overflowLeft + overflowRight + overflowTop + overflowBottom;
-}
-
-function calcRectIntersectionArea(a, b, padding = 0) {
-  if (!a || !b) return 0;
-  const halfPadding = Math.max(0, Number(padding) || 0) / 2;
-  const aLeft = a.x - halfPadding;
-  const aRight = a.x + a.width + halfPadding;
-  const aTop = a.y - halfPadding;
-  const aBottom = a.y + a.height + halfPadding;
-  const bLeft = b.x - halfPadding;
-  const bRight = b.x + b.width + halfPadding;
-  const bTop = b.y - halfPadding;
-  const bBottom = b.y + b.height + halfPadding;
-  const overlapWidth = Math.min(aRight, bRight) - Math.max(aLeft, bLeft);
-  const overlapHeight = Math.min(aBottom, bBottom) - Math.max(aTop, bTop);
-  if (overlapWidth <= 0 || overlapHeight <= 0) return 0;
-  return overlapWidth * overlapHeight;
-}
-
-function shrinkRect(rect, insetX = 0, insetY = 0, minWidth = 18, minHeight = 10) {
-  if (!rect) return null;
-  const safeInsetX = Math.max(0, Number(insetX) || 0);
-  const safeInsetY = Math.max(0, Number(insetY) || 0);
-  const maxInsetX = Math.max(0, (rect.width - minWidth) / 2);
-  const maxInsetY = Math.max(0, (rect.height - minHeight) / 2);
-  const appliedInsetX = Math.min(safeInsetX, maxInsetX);
-  const appliedInsetY = Math.min(safeInsetY, maxInsetY);
-  return {
-    x: rect.x + appliedInsetX,
-    y: rect.y + appliedInsetY,
-    width: Math.max(minWidth, rect.width - appliedInsetX * 2),
-    height: Math.max(minHeight, rect.height - appliedInsetY * 2),
-  };
-}
-
-function rectsOverlap(a, b, padding = 2) {
-  return !(
-    a.x + a.width + padding <= b.x ||
-    b.x + b.width + padding <= a.x ||
-    a.y + a.height + padding <= b.y ||
-    b.y + b.height + padding <= a.y
-  );
-}
-
-function buildSymmetricOffsetCandidates(distances) {
-  const candidates = [0];
-  if (!Array.isArray(distances)) return candidates;
-
-  distances.forEach((distance) => {
-    const rounded = Math.max(0, Math.round(Number(distance) || 0));
-    if (!rounded) return;
-    candidates.push(-rounded, rounded);
-  });
-
-  return [...new Set(candidates)];
-}
-
-function calcBiasedOffsetPenalty(offset, preferredLimit = 18, baseWeight = 10, extraWeight = 26) {
-  const absOffset = Math.abs(Math.round(Number(offset) || 0));
-  if (absOffset <= preferredLimit) {
-    return absOffset * baseWeight;
-  }
-  return preferredLimit * baseWeight + (absOffset - preferredLimit) * extraWeight;
-}
-
-function resolvePeakLabelLayouts(
-  rendered,
-  months,
-  yMin,
-  yMax,
-  labelGapMonths,
-  responsiveChartWidth = chart.getWidth(),
-) {
-  const layoutMap = new Map();
-  if (!Array.isArray(rendered) || rendered.length === 0 || !Array.isArray(months) || months.length === 0) {
-    return layoutMap;
-  }
-
-  const chartWidth = chart.getWidth();
-  const chartHeight = chart.getHeight();
-  const gridLayout = resolveChartGridLayout(chartWidth);
-  const plotBounds = {
-    left: gridLayout.left,
-    right: Math.max(gridLayout.left + 1, chartWidth - gridLayout.right),
-    top: gridLayout.top,
-    bottom: Math.max(gridLayout.top + 1, chartHeight - gridLayout.bottom),
-  };
-  const peakLabelBounds = {
-    left: 8,
-    right: Math.max(9, chartWidth - 8),
-    top: 8,
-    bottom: Math.max(9, chartHeight - 8),
-  };
-  const plotWidth = Math.max(1, plotBounds.right - plotBounds.left);
-  const plotHeight = Math.max(1, plotBounds.bottom - plotBounds.top);
-  const ySpan = Math.max(1e-6, yMax - yMin);
-  const monthIndexMap = new Map(months.map((month, index) => [month, index]));
-
-  function toPixelCoord(month, value) {
-    const monthIndex = monthIndexMap.get(month);
-    if (!Number.isInteger(monthIndex) || !isFiniteNumber(value)) return null;
-    const xRatio = months.length > 1 ? monthIndex / (months.length - 1) : 0;
-    const yRatio = clampNumber((value - yMin) / ySpan, 0, 1);
-    return {
-      x: plotBounds.left + xRatio * plotWidth,
-      y: plotBounds.bottom - yRatio * plotHeight,
-    };
-  }
-
-  const occupiedRects = [];
-
-  const compactMobile = responsiveChartWidth <= 520;
-  const mediumMobile = responsiveChartWidth > 520 && responsiveChartWidth <= 760;
-  const topCandidateStyles = compactMobile
-    ? [
-        { position: "top", distance: 5, fontSize: 9.2, padding: [1, 4] },
-        { position: "top", distance: 4, fontSize: 9.2, padding: [1, 4] },
-        { position: "top", distance: 6, fontSize: 8.7, padding: [1, 3] },
-        { position: "top", distance: 3, fontSize: 8.7, padding: [1, 3] },
-        { position: "top", distance: 7, fontSize: 8.2, padding: [1, 3] },
-      ]
-    : mediumMobile
-      ? [
-          { position: "top", distance: 6, fontSize: 10.6, padding: [1, 5] },
-          { position: "top", distance: 5, fontSize: 10.6, padding: [1, 5] },
-          { position: "top", distance: 8, fontSize: 9.9, padding: [1, 4] },
-          { position: "top", distance: 4, fontSize: 9.9, padding: [1, 4] },
-          { position: "top", distance: 9, fontSize: 9.3, padding: [1, 4] },
-        ]
-      : [
-          { position: "top", distance: 7, fontSize: 12, padding: [2, 6] },
-          { position: "top", distance: 5, fontSize: 12, padding: [2, 6] },
-          { position: "top", distance: 9, fontSize: 11, padding: [2, 5] },
-          { position: "top", distance: 4, fontSize: 11, padding: [2, 5] },
-          { position: "top", distance: 11, fontSize: 10, padding: [1, 4] },
-        ];
-  const fallbackCandidateStyles = compactMobile
-    ? [
-        { position: "bottom", distance: 5, fontSize: 8.7, padding: [1, 3] },
-        { position: "bottom", distance: 6, fontSize: 8.2, padding: [1, 3] },
-      ]
-    : mediumMobile
-      ? [
-          { position: "bottom", distance: 6, fontSize: 9.9, padding: [1, 4] },
-          { position: "bottom", distance: 7, fontSize: 9.3, padding: [1, 4] },
-        ]
-      : [
-          { position: "bottom", distance: 6, fontSize: 11, padding: [2, 5] },
-          { position: "bottom", distance: 8, fontSize: 10, padding: [1, 4] },
-        ];
-  const candidateOffsetX = compactMobile
-    ? [0, -6, 6, -10, 10, -14, 14, -18, 18]
-    : [0, -8, 8, -14, 14, -20, 20, -26, 26];
-  const candidateOffsetY = compactMobile ? [0, 2, -2, 4] : [0, 3, -3, 6];
-  const peakAnnotations = rendered
-    .filter((item) => item.peakMarker && isFiniteNumber(item.peakMarker.value))
-    .map((item) => {
-      const coord = toPixelCoord(item.peakMarker.month, item.peakMarker.value);
-      if (!coord) return null;
-      return {
-        cityName: item.name,
-        monthText: item.peakMarker.month.replace("-", "."),
-        anchorX: coord.x,
-        anchorY: coord.y,
-      };
-    })
-    .filter(Boolean)
-    .sort((a, b) => a.anchorX - b.anchorX || b.anchorY - a.anchorY);
-
-  peakAnnotations.forEach((annotation) => {
-    const lines = ["最高点", annotation.monthText];
-    let bestCandidate = null;
-
-    const evaluateCandidates = (styles, styleRankOffset = 0) => {
-      let best = null;
-      let bestClear = null;
-      let bestNoOverlap = null;
-
-      for (let styleIndex = 0; styleIndex < styles.length; styleIndex += 1) {
-        const style = styles[styleIndex];
-        const labelBox = estimateLabelBox(lines, style.fontSize, style.padding, 700);
-
-        for (const offsetX of candidateOffsetX) {
-          for (const offsetY of candidateOffsetY) {
-            const rect = buildLabelRect({
-              anchorX: annotation.anchorX,
-              anchorY: annotation.anchorY,
-              width: labelBox.width,
-              height: labelBox.height,
-              position: style.position,
-              distance: style.distance,
-              offsetX,
-              offsetY,
-            });
-
-            let overlapCount = 0;
-            for (const occupied of occupiedRects) {
-              if (rectsOverlap(rect, occupied, 3)) overlapCount += 1;
-            }
-
-            const overflow = calcRectOverflow(rect, peakLabelBounds);
-            const score =
-              overlapCount * 100000 +
-              overflow * 120 +
-              (styleRankOffset + styleIndex) * 40 +
-              Math.abs(offsetX) * 8 +
-              Math.abs(offsetY);
-
-            const candidate = {
-              score,
-              style,
-              offsetX,
-              offsetY,
-              rect,
-              overlapCount,
-              overflow,
-            };
-
-            if (!best || candidate.score < best.score) {
-              best = candidate;
-            }
-
-            if (candidate.overlapCount === 0 && candidate.overflow === 0) {
-              if (!bestClear || candidate.score < bestClear.score) {
-                bestClear = candidate;
-              }
-            }
-
-            if (candidate.overlapCount === 0) {
-              if (
-                !bestNoOverlap ||
-                candidate.overflow < bestNoOverlap.overflow ||
-                (candidate.overflow === bestNoOverlap.overflow &&
-                  candidate.score < bestNoOverlap.score)
-              ) {
-                bestNoOverlap = candidate;
-              }
-            }
-          }
-        }
-      }
-
-      return {
-        best,
-        bestClear,
-        bestNoOverlap,
-      };
-    };
-
-    const topEval = evaluateCandidates(topCandidateStyles, 0);
-    if (topEval.bestClear) {
-      bestCandidate = topEval.bestClear;
-    } else if (topEval.bestNoOverlap && topEval.bestNoOverlap.overflow <= 16) {
-      bestCandidate = topEval.bestNoOverlap;
-    } else {
-      bestCandidate = topEval.best;
-      const topHasUsablePlacement =
-        topEval.bestNoOverlap && topEval.bestNoOverlap.overflow <= 26;
-      if (!topHasUsablePlacement) {
-        const fallbackEval = evaluateCandidates(
-          fallbackCandidateStyles,
-          topCandidateStyles.length,
-        );
-        if (fallbackEval.bestClear) {
-          bestCandidate = fallbackEval.bestClear;
-        } else if (fallbackEval.best && (!bestCandidate || fallbackEval.best.score < bestCandidate.score)) {
-          bestCandidate = fallbackEval.best;
-        }
-      }
-    }
-
-    if (!bestCandidate) return;
-    occupiedRects.push(bestCandidate.rect);
-    layoutMap.set(annotation.cityName, {
-      position: bestCandidate.style.position,
-      distance: bestCandidate.style.distance,
-      fontSize: bestCandidate.style.fontSize,
-      padding: bestCandidate.style.padding,
-      offset: [bestCandidate.offsetX, bestCandidate.offsetY],
-    });
-  });
-
-  return layoutMap;
-}
-
-function buildPeakLabelRectList(rendered, peakLabelLayouts, toPixelCoord) {
-  const rects = [];
-  rendered.forEach((item) => {
-    if (!item.peakMarker || !isFiniteNumber(item.peakMarker.value)) return;
-    const coord = toPixelCoord(item.peakMarker.month, item.peakMarker.value);
-    if (!coord) return;
-    const layout = peakLabelLayouts.get(item.name);
-    const labelText = [
-      "最高点",
-      String(item.peakMarker.month || "").replace("-", "."),
-    ];
-    const fontSize = layout?.fontSize ?? 12;
-    const padding = layout?.padding || [2, 6];
-    const labelBox = estimateLabelBox(labelText, fontSize, padding, 700);
-    const rect = buildLabelRect({
-      anchorX: coord.x,
-      anchorY: coord.y,
-      width: labelBox.width,
-      height: labelBox.height,
-      position: layout?.position || "top",
-      distance: layout?.distance ?? 8,
-      offsetX: Array.isArray(layout?.offset) ? (layout.offset[0] || 0) : 0,
-      offsetY: Array.isArray(layout?.offset) ? (layout.offset[1] || 0) : 0,
-    });
-    rects.push(rect);
-  });
-  return rects;
-}
-
-function resolveDrawdownVerticalLayout(drawdown, yRange, plotHeight, labelBoxHeightPx, offsetY = 0) {
-  const safePlotHeight = Math.max(1, plotHeight);
-  const safeRange = Math.max(1e-6, yRange);
-  const valuePerPixel = safeRange / safePlotHeight;
-  const drawdownSpan = Math.max(0, drawdown.peakValue - drawdown.latestValue);
-  const verticalMid = (drawdown.peakValue + drawdown.latestValue) / 2;
-
-  const desiredHalfGapPx = Math.max(7, Math.round(labelBoxHeightPx / 2 + 1));
-  let halfGapValue = desiredHalfGapPx * valuePerPixel;
-  const maxHalfGapValue = Math.max(0.05, drawdownSpan / 2 - 0.2);
-  halfGapValue = Math.min(halfGapValue, maxHalfGapValue);
-
-  let labelCenterValue = verticalMid - offsetY * valuePerPixel;
-  const minCenter = drawdown.latestValue + halfGapValue + 0.2;
-  const maxCenter = drawdown.peakValue - halfGapValue - 0.2;
-  if (minCenter <= maxCenter) {
-    labelCenterValue = clampNumber(labelCenterValue, minCenter, maxCenter);
-  } else {
-    labelCenterValue = verticalMid;
-  }
-
-  return {
-    labelCenterValue,
-    halfGapValue,
-  };
-}
-
-function measureAnnotationRectConflicts(rect, avoidRects, chartBounds, overflowRect = rect) {
-  if (!rect) {
-    return {
-      overlapCount: 0,
-      overlapArea: 0,
-      maxOverlapArea: 0,
-      nearCount: 0,
-      overflow: 0,
-    };
-  }
-
-  let overlapCount = 0;
-  let overlapArea = 0;
-  let maxOverlapArea = 0;
-  let nearCount = 0;
-  const safeRects = Array.isArray(avoidRects) ? avoidRects : [];
-  for (const avoidRect of safeRects) {
-    if (!avoidRect) continue;
-    const intersectionArea = calcRectIntersectionArea(rect, avoidRect, 2);
-    if (intersectionArea > 0) {
-      overlapCount += 1;
-      overlapArea += intersectionArea;
-      maxOverlapArea = Math.max(maxOverlapArea, intersectionArea);
-      continue;
-    }
-
-    const rectCenterX = rect.x + rect.width / 2;
-    const avoidCenterX = avoidRect.x + avoidRect.width / 2;
-    const dx = Math.abs(rectCenterX - avoidCenterX);
-    const rectBottom = rect.y + rect.height;
-    const avoidBottom = avoidRect.y + avoidRect.height;
-    const verticalGap = Math.max(avoidRect.y - rectBottom, rect.y - avoidBottom, 0);
-    const nearX = dx <= Math.max(rect.width, avoidRect.width) * 0.42;
-    const nearY = verticalGap <= 10;
-    if (nearX && nearY) {
-      nearCount += 1;
-    }
-  }
-
-  return {
-    overlapCount,
-    overlapArea,
-    maxOverlapArea,
-    nearCount,
-    overflow: calcRectOverflow(overflowRect || rect, chartBounds),
-  };
-}
-
-function resolveDrawdownLabelLayouts(
-  rendered,
-  yRange,
-  plotHeight,
-  toPixelCoord,
-  peakLabelRects,
-  chartBounds,
-  drawdownLabelFontSize,
-  drawdownLabelPadding,
-  compactMobile,
-) {
-  const layoutMap = new Map();
-  const occupiedRects = [];
-  const occupiedAvoidRects = [];
-
-  if (
-    !Array.isArray(rendered) ||
-    rendered.length === 0 ||
-    typeof toPixelCoord !== "function" ||
-    !Number.isFinite(yRange) ||
-    !Number.isFinite(plotHeight)
-  ) {
-    return { layoutMap, occupiedRects };
-  }
-
-  const valuePerPixel = yRange / Math.max(1, plotHeight);
-  const drawdownEntries = rendered
-    .filter((item) => item?.drawdown)
-    .map((item) => {
-      const drawdown = item.drawdown;
-      const labelLines = ["累计跌幅", `${Math.abs(drawdown.drawdownPct).toFixed(1)}%`];
-      const labelBox = estimateLabelBox(
-        labelLines,
-        drawdownLabelFontSize,
-        drawdownLabelPadding,
-        700,
-      );
-      const baseLayout = resolveDrawdownVerticalLayout(
-        drawdown,
-        yRange,
-        plotHeight,
-        labelBox.height,
-        0,
-      );
-      const baseCoord = toPixelCoord(drawdown.peakMonth, baseLayout.labelCenterValue);
-
-      return {
-        itemName: item.name,
-        drawdown,
-        labelBox,
-        rectWidth: labelBox.width + 2,
-        rectHeight: labelBox.height + 2,
-        baseLayout,
-        baseX: baseCoord?.x ?? 0,
-        baseY: baseCoord?.y ?? 0,
-      };
-    })
-    .filter((entry) => entry.drawdown && isFiniteNumber(entry.drawdown.peakValue) && isFiniteNumber(entry.drawdown.latestValue))
-    .sort((a, b) => a.baseX - b.baseX || a.baseY - b.baseY);
-
-  drawdownEntries.forEach((entry) => {
-    const { drawdown, labelBox, rectWidth, rectHeight, baseLayout } = entry;
-    const baseCenter = baseLayout.labelCenterValue;
-    const centerMin = drawdown.latestValue + baseLayout.halfGapValue + 0.2;
-    const centerMax = drawdown.peakValue - baseLayout.halfGapValue - 0.2;
-    const hasVerticalFlex = centerMin <= centerMax;
-    const nearOffset = Math.max(
-      compactMobile ? 6 : 8,
-      Math.round(rectWidth * 0.12),
-    );
-    const escapeOffset = Math.max(
-      nearOffset + (compactMobile ? 2 : 3),
-      Math.round(rectWidth * 0.2),
-    );
-    const maxOffset = Math.max(
-      escapeOffset + (compactMobile ? 2 : 3),
-      Math.round(rectWidth * 0.28),
-    );
-    const offsetXCandidates = buildSymmetricOffsetCandidates([
-      nearOffset,
-      escapeOffset,
-      maxOffset,
-    ]);
-    const textInsetX = Math.max(2, (drawdownLabelPadding?.[1] || 0) - 1);
-    const textInsetY = Math.max(1, drawdownLabelPadding?.[0] || 0);
-    const avoidRects = (peakLabelRects || []).concat(occupiedAvoidRects);
-    let bestCandidate = null;
-    let bestClearCandidate = null;
-    const secondaryShiftYPxCandidates = hasVerticalFlex
-      ? [0, -5, 5, -9, 9, -13, 13]
-      : [0];
-    const evaluateCandidate = (offsetX, shiftYPx) => {
-      const candidateCenter = hasVerticalFlex
-        ? clampNumber(
-            baseCenter - shiftYPx * valuePerPixel,
-            centerMin,
-            centerMax,
-          )
-        : baseCenter;
-      const anchor = toPixelCoord(drawdown.peakMonth, candidateCenter);
-      if (!anchor) return null;
-
-      const visualRect = buildLabelRect({
-        anchorX: anchor.x,
-        anchorY: anchor.y,
-        width: rectWidth,
-        height: rectHeight,
-        position: "inside",
-        offsetX,
-      });
-      const avoidRect = shrinkRect(
-        visualRect,
-        textInsetX,
-        textInsetY,
-        Math.max(26, Math.round(rectWidth * 0.62)),
-        Math.max(12, Math.round(rectHeight * 0.56)),
-      );
-      const conflict = measureAnnotationRectConflicts(
-        avoidRect,
-        avoidRects,
-        chartBounds,
-        visualRect,
-      );
-      const score =
-        conflict.overlapCount * 5000000 +
-        conflict.overlapArea * 420 +
-        conflict.maxOverlapArea * 260 +
-        conflict.nearCount * 600 +
-        conflict.overflow * 1800 +
-        calcBiasedOffsetPenalty(offsetX, compactMobile ? 8 : 10, 34, 72) +
-        Math.abs(shiftYPx) * 180;
-
-      return {
-        score,
-        labelCenterValue: candidateCenter,
-        offsetX,
-        shiftYPx,
-        rect: visualRect,
-        avoidRect,
-        halfGapValue: baseLayout.halfGapValue,
-        labelBox,
-        conflict,
-      };
-    };
-
-    const considerCandidate = (candidate) => {
-      if (!candidate) return;
-      if (!bestCandidate || candidate.score < bestCandidate.score) {
-        bestCandidate = candidate;
-      }
-
-      if (
-        candidate.conflict.overlapCount === 0 &&
-        candidate.conflict.nearCount === 0 &&
-        candidate.conflict.overflow === 0 &&
-        (!bestClearCandidate || candidate.score < bestClearCandidate.score)
-      ) {
-        bestClearCandidate = candidate;
-      }
-    };
-
-    offsetXCandidates.forEach((offsetX) => {
-      considerCandidate(evaluateCandidate(offsetX, 0));
-    });
-
-    const needsVerticalFallback = Boolean(
-      !bestClearCandidate &&
-      bestCandidate &&
-      (
-        bestCandidate.conflict.overlapCount > 0 ||
-        bestCandidate.conflict.nearCount > 0 ||
-        bestCandidate.conflict.overflow > 0
-      ),
-    );
-
-    if (needsVerticalFallback) {
-      secondaryShiftYPxCandidates.forEach((shiftYPx) => {
-        if (!shiftYPx) return;
-        offsetXCandidates.forEach((offsetX) => {
-          considerCandidate(evaluateCandidate(offsetX, shiftYPx));
-        });
-      });
-    }
-
-    const chosenCandidate = bestClearCandidate || bestCandidate;
-    if (!chosenCandidate) return;
-
-    occupiedRects.push(chosenCandidate.rect);
-    occupiedAvoidRects.push(chosenCandidate.avoidRect || chosenCandidate.rect);
-    layoutMap.set(entry.itemName, {
-      labelCenterValue: chosenCandidate.labelCenterValue,
-      halfGapValue: chosenCandidate.halfGapValue,
-      offsetX: chosenCandidate.offsetX,
-      rect: chosenCandidate.rect,
-      labelBox: chosenCandidate.labelBox,
-    });
-  });
-
-  return {
-    layoutMap,
-    occupiedRects,
-  };
-}
-
 function makeOption(
   rendered,
   months,
-  startMonth,
-  endMonth,
   hiddenCityNames,
   zoomStartMonth,
   zoomEndMonth,
 ) {
   const axisMonths = months.map((month) => normalizeMonthToken(month));
-  const monthToAxisMap = new Map();
-  axisMonths.forEach((axisMonth, index) => {
-    const rawMonth = String(months[index] || "").trim();
-    if (rawMonth && axisMonth) {
-      monthToAxisMap.set(rawMonth, axisMonth);
-    }
-    if (axisMonth) {
-      monthToAxisMap.set(axisMonth, axisMonth);
-    }
-  });
-  const toAxisMonth = (month) => {
-    const rawText = String(month || "").trim();
-    if (!rawText) return "";
-    if (monthToAxisMap.has(rawText)) {
-      return monthToAxisMap.get(rawText);
-    }
-    const normalized = normalizeMonthToken(rawText);
-    if (monthToAxisMap.has(normalized)) {
-      return monthToAxisMap.get(normalized);
-    }
-    return normalized || rawText;
-  };
-
   const zoomStartToken = typeof zoomStartMonth === "string" ? normalizeMonthToken(zoomStartMonth) : undefined;
   const zoomEndToken = typeof zoomEndMonth === "string" ? normalizeMonthToken(zoomEndMonth) : undefined;
   let visibleStartIndex = 0;
@@ -3593,7 +2191,7 @@ function makeOption(
   const chartWidth = chart.getWidth();
   const chartHeight = chart.getHeight();
   const responsiveChartWidth = getResponsiveChartWidth(chartWidth);
-  const gridLayout = resolveChartGridLayout(chartWidth);
+  const gridLayout = { ...resolveChartGridLayout(chartWidth) };
   const yAxisBounds = computeVisibleYAxisRange({
     rendered,
     hiddenNames: hiddenCityNames,
@@ -3602,29 +2200,32 @@ function makeOption(
   });
   const yAxisMin = yAxisBounds.min;
   const yAxisMax = yAxisBounds.max;
-  const yAxisRange = Math.max(1, yAxisMax - yAxisMin);
   const yAxisLabelPrecision = yAxisBounds.labelPrecision;
-  const usableChartWidth = Math.max(
-    220,
-    chartWidth - gridLayout.left - gridLayout.right - (responsiveChartWidth <= 760 ? 12 : 24),
-  );
-  const labelGapMonths = Math.max(
-    4,
-    Math.round((92 * Math.max(1, months.length - 1)) / usableChartWidth),
-  );
-  const peakLabelLayouts = resolvePeakLabelLayouts(
-    rendered,
-    months,
-    yAxisMin,
-    yAxisMax,
-    labelGapMonths,
-    responsiveChartWidth,
-  );
+  const chartTheme = getActiveChartThemeStyle();
+  const visibleItems = rendered.filter(item => !hiddenCityNames.has(item.name));
+  const analysis = HousingAnalysis.layout({
+    series: visibleItems, start: visibleStartIndex, end: visibleEndIndex,
+    min: yAxisMin, max: yAxisMax, width: chartWidth, height: chartHeight,
+    grid: gridLayout, table: getOverlayBounds(), font: CHART_FONT_FAMILY,
+    background: chartTheme.chartBackground, ink: chartTheme.chartTextColor,
+    measure(text, size) {
+      const context = getTextMeasureContext();
+      if (!context) return text.length * size;
+      context.font = `700 ${size}px ${CHART_FONT_FAMILY}`;
+      return context.measureText(text).width;
+    },
+  });
+  chartStatsOverlayEl.classList.toggle("is-docked", analysis.dockTable);
+  if (analysis.shift && !analysis.dockTable) {
+    chartStatsOverlayEl.style.left = (parseFloat(chartStatsOverlayEl.style.left) + analysis.shift) + "px";
+  }
+  gridLayout.right = analysis.margin;
   const xAxisLabelLayout = resolveXAxisLabelLayout(
     axisMonths,
     chartWidth,
     visibleStartIndex,
     visibleEndIndex,
+    gridLayout,
   );
   const compactMobile = responsiveChartWidth <= 520;
   const mediumMobile = responsiveChartWidth > 520 && responsiveChartWidth <= 760;
@@ -3636,18 +2237,12 @@ function makeOption(
   const endLabelMainWeight = Math.round(700 * END_LABEL_BOLD_FACTOR);
   const endLabelSubWeight = Math.round(600 * END_LABEL_BOLD_FACTOR);
   const legendFontWeight = Math.round(700 * LEGEND_BOLD_FACTOR);
-  const endLabelStrokeWidth = Number(Math.max(0.06, endLabelFontSize * 0.008).toFixed(2));
+  const endLabelStrokeWidth = compactMobile ? 2.5 : 3.5;
   const legendStrokeWidth = Number(Math.max(0.06, legendFontSize * 0.008).toFixed(2));
   const xAxisLabelScale = compactMobile ? 0.98 : 1.1;
   const xAxisLabelFontSize = Number((xAxisLabelLayout.fontSize * xAxisLabelScale).toFixed(2));
   const yAxisLabelFontSize = compactMobile ? 11 : mediumMobile ? 12 : 14;
   const seriesLineWidth = compactMobile ? 1.7 : mediumMobile ? 2.1 : 3.02;
-  const markLineWidth = compactMobile ? 1.04 : mediumMobile ? 1.32 : 2;
-  const markSymbolSize = compactMobile ? 7 : mediumMobile ? 9 : 10;
-  const drawdownLabelFontSize = compactMobile ? 10 : mediumMobile ? 12 : 14;
-  const drawdownLabelPadding = compactMobile ? [1, 3] : mediumMobile ? [1, 4] : [2, 4];
-  const recoverLabelFontSize = compactMobile ? 9.5 : mediumMobile ? 11 : 14;
-  const recoverLabelPadding = compactMobile ? [1, 2] : mediumMobile ? [1, 2] : [1, 2];
   const baseTextFontSize = compactMobile ? 12 : mediumMobile ? 13 : 14;
   const legendBottom = Math.max(
     15,
@@ -3655,72 +2250,10 @@ function makeOption(
       gridLayout.bottom - (responsiveChartWidth <= 520 ? 50 : responsiveChartWidth <= 760 ? 58 : 66),
     ),
   );
-  const plotBounds = {
-    left: gridLayout.left,
-    right: Math.max(gridLayout.left + 1, chartWidth - gridLayout.right),
-    top: gridLayout.top,
-    bottom: Math.max(gridLayout.top + 1, chartHeight - gridLayout.bottom),
-  };
-  const plotWidth = Math.max(1, plotBounds.right - plotBounds.left);
-  const plotHeight = Math.max(1, plotBounds.bottom - plotBounds.top);
-  const ySpan = Math.max(1e-6, yAxisMax - yAxisMin);
-  const monthIndexMap = new Map();
-  axisMonths.forEach((axisMonth, index) => {
-    if (axisMonth) {
-      monthIndexMap.set(axisMonth, index);
-    }
-    const rawMonth = String(months[index] || "").trim();
-    if (rawMonth) {
-      monthIndexMap.set(rawMonth, index);
-    }
-  });
-  const toPixelCoord = (month, value) => {
-    const normalizedMonth = normalizeMonthToken(month);
-    const monthIndex = monthIndexMap.has(normalizedMonth)
-      ? monthIndexMap.get(normalizedMonth)
-      : monthIndexMap.get(String(month || "").trim());
-    if (!Number.isInteger(monthIndex) || !isFiniteNumber(value)) return null;
-    const xRatio = months.length > 1 ? monthIndex / (months.length - 1) : 0;
-    const yRatio = clampNumber((value - yAxisMin) / ySpan, 0, 1);
-    return {
-      x: plotBounds.left + xRatio * plotWidth,
-      y: plotBounds.bottom - yRatio * plotHeight,
-    };
-  };
-  const labelBounds = {
-    left: 8,
-    right: Math.max(9, chartWidth - 8),
-    top: 8,
-    bottom: Math.max(9, chartHeight - 8),
-  };
-  const chartTheme = getActiveChartThemeStyle();
-  const chartTextMaskColor = chartTheme.textMaskColor;
-  const peakLabelRects = buildPeakLabelRectList(rendered, peakLabelLayouts, toPixelCoord);
-  const drawdownPeakAvoidRects = peakLabelRects.map((rect) =>
-    shrinkRect(
-      rect,
-      compactMobile ? 4 : 6,
-      compactMobile ? 2 : 3,
-      20,
-      10,
-    ),
-  );
-  const drawdownLabelLayoutResult = resolveDrawdownLabelLayouts(
-    rendered,
-    yAxisRange,
-    plotHeight,
-    toPixelCoord,
-    drawdownPeakAvoidRects,
-    labelBounds,
-    drawdownLabelFontSize,
-    drawdownLabelPadding,
-    compactMobile,
-  );
-  const drawdownLabelLayouts = drawdownLabelLayoutResult.layoutMap;
-  const plannedDrawdownLabelRects = drawdownLabelLayoutResult.occupiedRects;
-  const occupiedRecoverLabelRects = [];
-
   return {
+    graphic: analysis.graphics,
+    animation: !analysis.graphics.length && visibleStartIndex !== visibleEndIndex &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     backgroundColor: chartTheme.chartBackground,
     color: rendered.map((item) => item.color),
     animationDuration: 650,
@@ -3774,7 +2307,8 @@ function makeOption(
       },
     },
     legend: {
-      type: compactMobile ? "scroll" : "plain",
+      type: "plain",
+      itemGap: compactMobile ? 6 : 10,
       bottom: compactMobile ? 8 : legendBottom,
       textStyle: {
         color: chartTheme.legendTextColor,
@@ -3784,7 +2318,7 @@ function makeOption(
         textBorderWidth: legendStrokeWidth,
         fontFamily: CHART_FONT_FAMILY,
       },
-      itemWidth: 20,
+      itemWidth: compactMobile ? 12 : 20,
       itemHeight: 4,
       selected: selectedMap,
     },
@@ -3821,7 +2355,7 @@ function makeOption(
       axisTick: {
         show: responsiveChartWidth > 760,
         alignWithLabel: true,
-        interval: 0,
+        interval: (index, value) => xAxisLabelLayout.isLabelVisible(value, index),
         length: responsiveChartWidth <= 520 ? 4 : 5,
         lineStyle: { color: chartTheme.xAxisLineColor },
       },
@@ -3862,222 +2396,10 @@ function makeOption(
       },
     },
     series: rendered.map((item) => {
-      const drawdown = item.drawdown;
-      const peakMarker = item.peakMarker;
-      const peakLabelLayout = peakLabelLayouts.get(item.name);
-      const markLineData = [];
-      const markPointData = [];
-
-      if (peakMarker) {
-        markPointData.push({
-          coord: [toAxisMonth(peakMarker.month), peakMarker.value],
-          symbol: "circle",
-          symbolSize: 2,
-          itemStyle: {
-            color: "rgba(0,0,0,0)",
-            borderColor: "rgba(0,0,0,0)",
-            borderWidth: 0,
-          },
-          label: {
-            show: true,
-            position: peakLabelLayout?.position || "top",
-            distance: peakLabelLayout?.distance ?? 8,
-            align: "center",
-            color: item.color,
-            fontFamily: CHART_FONT_FAMILY,
-            fontSize: peakLabelLayout?.fontSize ?? 12,
-            fontWeight: 700,
-            backgroundColor: chartTextMaskColor,
-            padding: peakLabelLayout?.padding || [2, 6],
-            offset: peakLabelLayout?.offset || [0, 0],
-            formatter: `最高点\n${peakMarker.month.replace("-", ".")}`,
-          },
-        });
-      }
-
-      if (drawdown) {
-        const drawdownLabelLines = ["累计跌幅", `${Math.abs(drawdown.drawdownPct).toFixed(1)}%`];
-        const drawdownLabelBox = estimateLabelBox(
-          drawdownLabelLines,
-          drawdownLabelFontSize,
-          drawdownLabelPadding,
-          700,
-        );
-        const plannedDrawdownLabel = drawdownLabelLayouts.get(item.name);
-        const fallbackDrawdownLayout = resolveDrawdownVerticalLayout(
-          drawdown,
-          yAxisRange,
-          plotHeight,
-          drawdownLabelBox.height,
-          0,
-        );
-        const labelCenterValue = plannedDrawdownLabel?.labelCenterValue ?? fallbackDrawdownLayout.labelCenterValue;
-        const drawdownHalfGapValue = plannedDrawdownLabel?.halfGapValue ?? fallbackDrawdownLayout.halfGapValue;
-        const drawdownLabelOffsetX = plannedDrawdownLabel?.offsetX || 0;
-
-        const upperSegmentEnd = labelCenterValue + drawdownHalfGapValue;
-        const lowerSegmentStart = labelCenterValue - drawdownHalfGapValue;
-
-        markLineData.push([
-          {
-            coord: [toAxisMonth(drawdown.peakMonth), drawdown.peakValue],
-            symbol: "none",
-          },
-          {
-            coord: [toAxisMonth(drawdown.peakMonth), upperSegmentEnd],
-            symbol: "none",
-          },
-        ]);
-
-        markPointData.push({
-          coord: [toAxisMonth(drawdown.peakMonth), labelCenterValue],
-          symbol: "circle",
-          symbolSize: 2,
-          itemStyle: {
-            color: "rgba(0,0,0,0)",
-            borderColor: "rgba(0,0,0,0)",
-            borderWidth: 0,
-          },
-          label: {
-            show: true,
-            position: "inside",
-            distance: 0,
-            align: "center",
-            verticalAlign: "middle",
-            color: item.color,
-            fontFamily: CHART_FONT_FAMILY,
-            fontSize: drawdownLabelFontSize,
-            fontWeight: 700,
-            backgroundColor: chartTextMaskColor,
-            padding: drawdownLabelPadding,
-            offset: [drawdownLabelOffsetX, 0],
-            formatter: `累计跌幅\n${Math.abs(drawdown.drawdownPct).toFixed(1)}%`,
-          },
-        });
-
-        const recoverLabelText = drawdown.recoverMonth
-          ? `跌回 ${drawdown.recoverMonth.replace("-", ".")}`
-          : "跌回 -";
-        const recoverLabelBox = estimateLabelBox(
-          [recoverLabelText],
-          recoverLabelFontSize,
-          recoverLabelPadding,
-          700,
-        );
-        const rawHorizontalLayout = buildDrawdownHorizontalLayout(drawdown, {
-          visibleStartIndex,
-          visibleEndIndex,
-          plotWidthPx: plotWidth,
-          halfGapPx: Math.ceil(recoverLabelBox.width / 2 + 8),
-        });
-        const horizontalLayout = resolveRecoverLabelLayoutAvoidPeak(
-          rawHorizontalLayout,
-          drawdown,
-          months,
-          toPixelCoord,
-          peakLabelRects,
-          labelBounds,
-          recoverLabelBox,
-          plannedDrawdownLabelRects.concat(occupiedRecoverLabelRects),
-        );
-        const hasHorizontalLayout = Boolean(horizontalLayout);
-        const recoverDisplayMonth = hasHorizontalLayout
-          ? months[horizontalLayout.startIndex] || drawdown.recoverDisplayMonth || drawdown.recoverMonth
-          : null;
-        const labelCenterIndex = hasHorizontalLayout ? horizontalLayout.labelCenterIndex : -1;
-        const shouldShortVerticalArrow = hasHorizontalLayout
-          ? (
-              drawdown.peakIndex >= horizontalLayout.leftBreakIndex &&
-              drawdown.peakIndex <= horizontalLayout.rightBreakIndex
-            )
-          : false;
-        const arrowTipClearance = Math.max(1.2, drawdownHalfGapValue * 0.36);
-        let verticalArrowEnd = drawdown.latestValue;
-        if (shouldShortVerticalArrow) {
-          const shortenedEnd = Math.min(
-            drawdown.latestValue + arrowTipClearance,
-            lowerSegmentStart - 0.8,
-          );
-          if (shortenedEnd > drawdown.latestValue) {
-            verticalArrowEnd = shortenedEnd;
-          }
-        }
-
-        markLineData.push([
-          {
-            coord: [toAxisMonth(drawdown.peakMonth), lowerSegmentStart],
-            symbol: "none",
-          },
-          {
-            coord: [toAxisMonth(drawdown.peakMonth), verticalArrowEnd],
-            symbol: "arrow",
-          },
-        ]);
-
-        if (hasHorizontalLayout && recoverDisplayMonth) {
-          markLineData.push([
-            {
-              coord: [toAxisMonth(months[horizontalLayout.leftBreakIndex]), drawdown.latestValue],
-              symbol: "none",
-            },
-            {
-              coord: [toAxisMonth(recoverDisplayMonth), drawdown.latestValue],
-              symbol: "arrow",
-            },
-          ]);
-          markLineData.push([
-            {
-              coord: [toAxisMonth(months[horizontalLayout.rightBreakIndex]), drawdown.latestValue],
-              symbol: "none",
-            },
-            {
-              coord: [toAxisMonth(drawdown.latestMonth), drawdown.latestValue],
-              symbol: "arrow",
-            },
-          ]);
-          markPointData.push({
-            coord: [toAxisMonth(months[labelCenterIndex]), drawdown.latestValue],
-            symbol: "circle",
-            symbolSize: 2,
-            itemStyle: {
-              color: "rgba(0,0,0,0)",
-              borderColor: "rgba(0,0,0,0)",
-              borderWidth: 0,
-            },
-            label: {
-              show: true,
-              position: "inside",
-              distance: 0,
-              align: "center",
-              verticalAlign: "middle",
-              color: item.color,
-              fontFamily: CHART_FONT_FAMILY,
-              fontSize: recoverLabelFontSize,
-              fontWeight: 700,
-              backgroundColor: chartTextMaskColor,
-              padding: recoverLabelPadding,
-              formatter: recoverLabelText,
-            },
-          });
-          const recoverCoord = toPixelCoord(months[labelCenterIndex], drawdown.latestValue);
-          if (recoverCoord) {
-            occupiedRecoverLabelRects.push(
-              buildLabelRect({
-                anchorX: recoverCoord.x,
-                anchorY: recoverCoord.y,
-                width: recoverLabelBox.width + 8,
-                height: recoverLabelBox.height + 6,
-                position: "inside",
-              }),
-            );
-          }
-        }
-      }
-
       const endLabelMainText = item.endLabelMain || item.name;
       const endLabelSubText = item.endLabelSub || "";
       const endLabelBoxWidth = endLabelSubText
-        ? Math.max(compactMobile ? 64 : 78, Math.round(endLabelFontSize * (compactMobile ? 4.4 : 5.2)))
+        ? Math.round(4.1 * endLabelFontSize)
         : null;
 
       return {
@@ -4086,7 +2408,9 @@ function makeOption(
         triggerLineEvent: true,
         data: item.normalized,
         smooth: 0.15,
-        showSymbol: false,
+        showSymbol: visibleStartIndex === visibleEndIndex,
+        symbol: "circle",
+        symbolSize: 7,
         connectNulls: false,
         lineStyle: {
           width: seriesLineWidth * (item.lineWidthScale || 1),
@@ -4098,10 +2422,10 @@ function makeOption(
           color: item.color,
         },
         endLabel: {
-          show: true,
+          show: !analysis.side && visibleStartIndex !== visibleEndIndex,
           position: "right",
-          distance: endLabelSubText ? (compactMobile ? 3 : 5) : (compactMobile ? 6 : 12),
-          offset: endLabelSubText ? (compactMobile ? [-14, 0] : [-24, 0]) : (compactMobile ? [-2, 0] : [-6, 0]),
+          distance: compactMobile ? 4 : 7,
+          offset: endLabelSubText ? (compactMobile ? [-10, 0] : [-12, 0]) : [0, 0],
           formatter() {
             if (endLabelSubText) {
               return `{main|${endLabelMainText}}\n{sub|${endLabelSubText}}`;
@@ -4112,14 +2436,13 @@ function makeOption(
           color: item.color,
           fontFamily: CHART_FONT_FAMILY,
           fontSize: endLabelFontSize,
-          backgroundColor: endLabelSubText ? "rgba(0,0,0,0)" : chartTextMaskColor,
-          padding: item.endLabelSub ? [2, 5] : [1, 5],
+          padding: 0,
           rich: {
             main: {
-              color: item.color,
+              color: item.ink,
               fontFamily: CHART_FONT_FAMILY,
               fontWeight: endLabelMainWeight,
-              textBorderColor: item.color,
+              textBorderColor: chartTheme.chartBackground,
               textBorderWidth: endLabelStrokeWidth,
               width: endLabelBoxWidth || undefined,
               align: endLabelSubText ? "center" : "left",
@@ -4133,10 +2456,10 @@ function makeOption(
               ),
             },
             sub: {
-              color: item.color,
+              color: item.ink,
               fontFamily: CHART_FONT_FAMILY,
               fontWeight: endLabelSubWeight,
-              textBorderColor: item.color,
+              textBorderColor: chartTheme.chartBackground,
               textBorderWidth: endLabelStrokeWidth,
               width: endLabelBoxWidth || undefined,
               align: endLabelSubText ? "center" : "left",
@@ -4154,36 +2477,6 @@ function makeOption(
         labelLayout: {
           moveOverlap: "shiftY",
         },
-        markLine:
-          markLineData.length > 0
-            ? {
-                lineStyle: {
-                  type: "dashed",
-                  width: markLineWidth,
-                  color: item.color,
-                  opacity: 1,
-                },
-                label: { show: false },
-                data: markLineData,
-                silent: true,
-                symbolSize: markSymbolSize,
-              }
-            : undefined,
-        markPoint:
-          markPointData.length > 0
-            ? {
-                symbol: "circle",
-                symbolSize: 2,
-                itemStyle: {
-                  color: "rgba(0,0,0,0)",
-                  borderColor: "rgba(0,0,0,0)",
-                  borderWidth: 0,
-                },
-                z: 9,
-                silent: true,
-                data: markPointData,
-              }
-            : undefined,
         emphasis: {
           focus: "none",
         },
@@ -4298,9 +2591,8 @@ function render() {
     viewportStartOffset = 0;
     viewportEndOffset = months.length - 1;
   }
-  const viewportMonths = months.slice(viewportStartOffset, viewportEndOffset + 1);
-  const viewportStartMonth = viewportMonths[0] || startMonth;
-  const viewportEndMonth = viewportMonths[viewportMonths.length - 1] || endMonth;
+  const viewportStartMonth = months[viewportStartOffset] || startMonth;
+  const viewportEndMonth = months[viewportEndOffset] || endMonth;
   uiState.zoomStartMonth = normalizeMonthToken(viewportStartMonth) || viewportStartMonth;
   uiState.zoomEndMonth = normalizeMonthToken(viewportEndMonth) || viewportEndMonth;
   syncTimeZoomWidget(months, viewportStartMonth, viewportEndMonth);
@@ -4319,6 +2611,7 @@ function render() {
   function appendSeries({
     city,
     seriesRaw,
+    dataset = raw,
     sourceKey = activeSourceMeta?.key || "centaline6",
     sourceLabel = activeSourceMeta?.legendLabel || "中原",
     displayName,
@@ -4330,7 +2623,6 @@ function render() {
     lineType = "solid",
     lineWidthScale = 1,
     lineOpacity = 1,
-    allowAnnotations = true,
     normalizeBaseOffset = viewportStartOffset,
     normalizeTargetValue = 100,
   }) {
@@ -4349,39 +2641,15 @@ function render() {
       if (!isFiniteNumber(value)) return null;
       return (value / baseRaw) * safeNormalizeTargetValue;
     });
-    const viewportNormalized = normalized.slice(viewportStartOffset, viewportEndOffset + 1);
-
-    const validValues = viewportNormalized.filter(isFiniteNumber);
-    if (validValues.length === 0) {
+    const stats = HousingAnalysis.summarize(
+      dataset, city.id, months, normalized, viewportStartOffset, viewportEndOffset,
+    );
+    if (!stats.latestDate) {
       noDataCities.push(displayName);
+      return false;
     }
-
-    const peakValue = validValues.length > 0 ? Math.max(...validValues) : null;
-    const peakIndex = isFiniteNumber(peakValue)
-      ? viewportNormalized.findIndex((v) => v === peakValue)
-      : -1;
-    const peakMonth = peakIndex >= 0 ? viewportMonths[peakIndex] : null;
-    const latestIndex = getLastFiniteIndex(viewportNormalized);
-    const { value: latestValue, date: latestDate } = getLastFiniteInfo(viewportNormalized, viewportMonths);
-    const momPct =
-      latestIndex > 0 ? calcPctChange(latestValue, viewportNormalized[latestIndex - 1]) : null;
-    const yoyPct =
-      latestIndex >= 12 ? calcPctChange(latestValue, viewportNormalized[latestIndex - 12]) : null;
-    const drawdownFromPeakPct =
-      isFiniteNumber(latestValue) && isFiniteNumber(peakValue)
-        ? ((latestValue / peakValue) - 1) * 100
-        : null;
-    const localDrawdownAnalysis = findDrawdownAnalysis(viewportNormalized, viewportMonths);
-    const drawdownAnalysis = localDrawdownAnalysis
-      ? decorateDrawdownForViewport(
-          localDrawdownAnalysis,
-          normalized,
-          months,
-          viewportStartOffset,
-          viewportEndOffset,
-        )
-      : null;
-    if (allowAnnotations && drawdownAnalysis) {
+    const drawdownAnalysis = stats.drawdown;
+    if (drawdownAnalysis && !uiState.hiddenCityNames.has(displayName)) {
       drawdownEligibleCount += 1;
     }
 
@@ -4399,18 +2667,7 @@ function render() {
       lineType,
       lineWidthScale,
       lineOpacity,
-      peakMarker:
-        uiState.showDrawdownAnalysis &&
-        allowAnnotations &&
-        drawdownAnalysis &&
-        peakMonth &&
-        isFiniteNumber(peakValue)
-          ? {
-              month: peakMonth,
-              value: peakValue,
-            }
-          : null,
-      drawdown: uiState.showDrawdownAnalysis && allowAnnotations ? drawdownAnalysis : null,
+      drawdown: uiState.showDrawdownAnalysis ? drawdownAnalysis : null,
     });
 
     summaryRows.push({
@@ -4418,15 +2675,8 @@ function render() {
       cityName: city.name,
       sourceKey,
       sourceLabel,
-      baseRaw,
-      peakValue,
-      peakDate: peakMonth,
-      latestValue,
-      latestDate,
-      momPct,
-      yoyPct,
-      drawdownFromPeakPct,
-      recoverMonth: drawdownAnalysis?.recoverMonth || null,
+      ...stats,
+      baseValue: normalized[viewportStartOffset],
     });
     return true;
   }
@@ -4467,7 +2717,6 @@ function render() {
       lineType: "solid",
       lineWidthScale: 1,
       lineOpacity: 1,
-      allowAnnotations: true,
     });
   });
 
@@ -4513,6 +2762,7 @@ function render() {
 
       compareSeriesRendered = appendSeries({
         city: compareContext.city,
+        dataset: compareContext.source.data,
         seriesRaw: compareSeriesRaw,
         sourceKey: compareContext.source.key,
         sourceLabel: compareSourceLegend,
@@ -4525,7 +2775,6 @@ function render() {
         lineType: "dashed",
         lineWidthScale: 0.94,
         lineOpacity: 0.96,
-        allowAnnotations: true,
         normalizeBaseOffset: compareNormalizeBaseOffset,
         normalizeTargetValue: compareNormalizeTargetValue,
       });
@@ -4547,6 +2796,19 @@ function render() {
     ensureDistinctCityLineColors(rendered);
   }
 
+  if (compareSeriesRendered && rendered.length === 2) {
+    // Keep the primary city color, distinguish the other source in print and on screen.
+    const warm = ["上海", "广州"].includes(compareContext.cityName);
+    rendered[1].color = getCurrentThemeMode() === THEME_MODE_DARK
+      ? (warm ? "#73c5ff" : "#f7b34d") : (warm ? "#337eb7" : "#c16727");
+  }
+  rendered.forEach((item, index) => {
+    const rgb = echarts.color.parse(item.color);
+    item.ink = getCurrentThemeMode() === THEME_MODE_DARK || !rgb ? item.color
+      : "rgb(" + rgb.slice(0, 3).map(channel => Math.round(channel * 0.65)).join(",") + ")";
+    summaryRows[index].color = item.color;
+    summaryRows[index].ink = item.ink;
+  });
   const renderedNameSet = new Set(rendered.map((item) => item.name));
   uiState.hiddenCityNames = new Set(
     [...uiState.hiddenCityNames].filter((name) => renderedNameSet.has(name)),
@@ -4559,22 +2821,22 @@ function render() {
   };
 
   updateDrawdownButton(drawdownEligibleCount);
-  updateChartTableButton(rendered.length);
+  updateChartTableButton(visibleSummaryRows.length);
+  renderChartStatsOverlay(visibleSummaryRows, viewportStartMonth, viewportEndMonth);
+  chartEl.setAttribute("aria-label", visibleSummaryRows.map(row =>
+    row.name + "，最新指数 " + formatNumber(row.latestValue, 1) +
+    (row.drawdown && uiState.showDrawdownAnalysis
+      ? "，累计跌幅 " + Math.abs(row.drawdownFromPeakPct).toFixed(1) + "%" +
+        (row.recoverMonth ? "，跌回 " + row.recoverMonth : "，无可匹配的峰前月份") : "")
+  ).join("。") || "房价走势折线图，所有城市已隐藏");
 
   isApplyingOption = true;
-  chart.setOption(
-    makeOption(
-      rendered,
-      months,
-      startMonth,
-      endMonth,
-      uiState.hiddenCityNames,
-      viewportStartMonth,
-      viewportEndMonth,
-    ),
-    { notMerge: true, lazyUpdate: false },
-  );
-  isApplyingOption = false;
+  try {
+    const option = makeOption(rendered, months, uiState.hiddenCityNames, viewportStartMonth, viewportEndMonth);
+    chart.setOption(option, { notMerge: true, lazyUpdate: false });
+  } finally {
+    isApplyingOption = false;
+  }
   for (let i = 0; i < rendered.length; i += 1) {
     chart.dispatchAction({ type: "downplay", seriesIndex: i });
   }
@@ -4589,7 +2851,6 @@ function render() {
   chartMetaEl.textContent = `${formatMonthZh(viewportStartMonth)} - ${formatMonthZh(viewportEndMonth)} | 定基 ${formatMonthZh(viewportStartMonth)} = 100 | ${sourceLabelShort}${compareMetaText}`;
 
   renderSummaryTable(visibleSummaryRows);
-  renderChartStatsOverlay(visibleSummaryRows, viewportStartMonth, viewportEndMonth);
 
   const missingText = missingBase.length > 0
     ? `以下城市因起点无有效值未纳入绘图：${missingBase.join("、")}。`
@@ -4598,9 +2859,7 @@ function render() {
     ? `以下城市在当前区间暂无有效值：${noDataCities.join("、")}。`
     : "";
   const modeText = `已按滑块起点 ${viewportStartMonth} 统一定基 100。`;
-  const analysisText = uiState.showDrawdownAnalysis && drawdownEligibleCount > 0
-    ? "已显示累计跌幅与跌回示意。"
-    : "";
+  const analysisText = "跌幅按区间峰值计算。回撤达到 10% 时，从该数据源的完整历史中查找峰前首次升至当前水平时最接近的月份。未达门槛或无匹配时显示“—”。";
   const compareText =
     compareContext && compareSeriesRendered
       ? `已开启 ${compareContext.cityName} 跨源对比（${activeSourceLegend} vs ${compareSourceLegend}）。${compareAlignmentNote}`

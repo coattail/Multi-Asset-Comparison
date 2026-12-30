@@ -59,7 +59,7 @@ function toMonthlyLastValue(weeklyDates, weeklyValues, startMonth, endMonth) {
   for (let i = 0; i < weeklyDates.length; i += 1) {
     const date = weeklyDates[i];
     const value = Number(weeklyValues[i]);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date)) || !Number.isFinite(value)) continue;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date)) || !Number.isFinite(value) || value <= 0) continue;
 
     const month = date.slice(0, 7);
     const prev = monthToLast.get(month);

@@ -232,8 +232,8 @@ if (fs.existsSync(hkMonthlyPath)) {
     hkMonths.forEach((month, idx) => {
       const value = hkVals[idx];
       if (typeof month !== "string") return;
-      const numeric = Number(value);
-      monthToValue.set(month, Number.isFinite(numeric) ? numeric : null);
+      const numeric = toOptionalNumber(value);
+      monthToValue.set(month, numeric > 0 ? numeric : null);
     });
 
     const hkSeries = dates.map((month) => {

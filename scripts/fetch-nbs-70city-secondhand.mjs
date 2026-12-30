@@ -462,16 +462,20 @@ function pickPreferredDataset(candidates, requestedOutputMinMonth, requestedOutp
 
 export function appendBulletinToExistingDataset(dataset, bulletin) {
   const cloned = cloneDataset(dataset);
-  const previousMonth = cloned.outputMaxMonth || cloned.dates?.[cloned.dates.length - 1];
-  const expectedMonth = nextMonth(previousMonth);
-  if (!expectedMonth) {
+  const previousMonth = Array.isArray(cloned.dates) ? cloned.dates.at(-1) : "";
+  if (
+    !/^\d{4}-(0[1-9]|1[0-2])$/.test(previousMonth) ||
+    (cloned.outputMaxMonth && cloned.outputMaxMonth !== previousMonth)
+  ) {
     throw new Error("Existing dataset does not contain a valid latest month.");
   }
+  const expectedMonth = nextMonth(previousMonth);
   if (bulletin.month !== expectedMonth) {
     throw new Error(`Cannot append bulletin month ${bulletin.month}; expected ${expectedMonth}.`);
   }
 
-  cloned.dates = [...(cloned.dates || []), bulletin.month];
+  const writeIndex = cloned.dates.length;
+  cloned.dates.push(bulletin.month);
   cloned.rowsParsed = cloned.dates.length;
   cloned.outputMaxMonth = bulletin.month;
   cloned.requestedMaxMonth =
@@ -479,6 +483,8 @@ export function appendBulletinToExistingDataset(dataset, bulletin) {
       ? cloned.requestedMaxMonth
       : bulletin.month;
   cloned.sourceFile = appendSourceFileUrl(cloned.sourceFile, bulletin.url);
+  cloned.latestMonthFromOfficialRelease = bulletin.month;
+  cloned.officialReleaseUrl = bulletin.url;
   cloned.manualSupplementMonth = bulletin.month;
   cloned.manualSupplementUrl = bulletin.url;
   cloned.manualSupplementMethod = `Appended ${bulletin.month} from official publication table 2 (second-hand housing MoM), chained from ${previousMonth}.`;
@@ -486,18 +492,20 @@ export function appendBulletinToExistingDataset(dataset, bulletin) {
   cloned.cities.forEach((city) => {
     const cityKey = normalizeCityName(city.name);
     const momValue = bulletin.momByCity.get(cityKey);
-    if (!isFiniteNumber(momValue)) {
-      throw new Error(`Missing bulletin mom value for city ${city.name} (${bulletin.month}).`);
+    if (!isFiniteNumber(momValue) || momValue <= 0) {
+      throw new Error(`Missing or invalid bulletin MoM for city ${city.name} (${bulletin.month}).`);
     }
 
-    const previousSeries = Array.isArray(cloned.values?.[city.id]) ? [...cloned.values[city.id]] : [];
-    const previousValue = previousSeries[previousSeries.length - 1];
-    if (!isFiniteNumber(previousValue)) {
-      throw new Error(`Missing previous chained value for city ${city.name} (${previousMonth}).`);
+    const previousSeries = cloned.values?.[city.id];
+    const previousValue = previousSeries?.[writeIndex - 1];
+    if (
+      !Array.isArray(previousSeries) || previousSeries.length !== writeIndex ||
+      !isFiniteNumber(previousValue) || previousValue <= 0
+    ) {
+      throw new Error(`Invalid previous chained series for city ${city.name} (${previousMonth}).`);
     }
 
     previousSeries.push(roundTo((previousValue * momValue) / 100, 6));
-    cloned.values[city.id] = previousSeries;
     city.availableRange = buildAvailableRange(previousSeries, cloned.dates);
     city.updatedAt = bulletin.month;
   });

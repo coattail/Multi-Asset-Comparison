@@ -71,7 +71,8 @@
     <script defer src="multi-asset-base-utils.js?v=20260518-range-base"></script>
     <script defer src="multi-asset-candlestick-utils.js?v=20260518-slim-centered-wicks"></script>
     <script defer src="time-range-viewport-utils.js?v=20260719-expand-viewport"></script>
-    <script defer src="multi-assets.js?v=20261020-mobile"></script>
+    <script defer src="chart-summary-export.js?v=20261230-chart"></script>
+    <script defer src="multi-assets.js?v=20261230-chart"></script>
     <script defer src="./mobile-ui.js?v=20261020-mobile"></script>
   </head>
   <body>
@@ -147,7 +148,7 @@
 
           <div class="control-block actions">
             <button id="renderBtn" class="primary-btn" type="button">一键生成</button>
-            <p id="statusText" class="status">正在加载多资产数据...</p>
+            <p id="statusText" class="status" role="status">正在加载多资产数据...</p>
           </div>
         </aside>
 
@@ -157,7 +158,7 @@
             <p id="chartMeta">-</p>
           </div>
           <div class="chart-stage">
-            <div id="chart" class="chart" role="img" aria-label="多资产价格走势折线图"></div>
+            <div id="chart" class="chart" role="img" aria-label="多资产价格走势对比图" aria-describedby="chartMeta"></div>
             <div id="chartStatsOverlay" class="chart-stats-overlay" aria-hidden="true"></div>
           </div>
           <div class="timeline-zoom-widget" id="timeZoomWidget" aria-label="时间区间滑块">
@@ -194,7 +195,7 @@
               <thead>
                 <tr>
                   <th>资产</th>
-                  <th>起点指数</th>
+                  <th>起点原值</th>
                   <th>区间峰值</th>
                   <th>最新指数</th>
                   <th>环比涨幅</th>

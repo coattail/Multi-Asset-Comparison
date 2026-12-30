@@ -548,7 +548,7 @@ function loadWindowData(filePath, variableName) {
   return data;
 }
 
-function buildChinaHousingAssets(centalineData, nbsData) {
+export function buildChinaHousingAssets(centalineData, nbsData) {
   const assets = [];
   const sourceSeriesByAssetId = new Map();
 
@@ -560,7 +560,7 @@ function buildChinaHousingAssets(centalineData, nbsData) {
       const monthValueMap = new Map();
       sourceData.dates.forEach((month, index) => {
         const value = Number(series[index]);
-        if (isFiniteNumber(value)) {
+        if (isFiniteNumber(value) && value > 0) {
           monthValueMap.set(month, value);
         }
       });
@@ -608,7 +608,7 @@ function parseCaseShillerCsv(csvText) {
     if (cells.length < 2) continue;
     const month = normalizeMonthToken(String(cells[0]).slice(0, 7));
     const value = Number(cells[1]);
-    if (!month || !isFiniteNumber(value)) continue;
+    if (!month || !isFiniteNumber(value) || value <= 0) continue;
     monthValueMap.set(month, value);
   }
   return monthValueMap;
@@ -1057,6 +1057,10 @@ function findCachedAssetMeta(previousOutputData, assetId) {
 export function withCachedAssetFallback(previousOutputData, assetMeta, buildPrimaryPart) {
   return Promise.resolve()
     .then(buildPrimaryPart)
+    .then((part) => {
+      if (!part?.seriesMap?.size) throw new Error(`No valid prices for ${assetMeta.id}`);
+      return part;
+    })
     .catch((error) => {
       if (!previousOutputData) throw error;
       // eslint-disable-next-line no-console
@@ -1135,10 +1139,53 @@ function shouldRefreshMarketsOnly() {
   return flag === "1" || flag === "true" || scope === "markets" || scope === "market-only";
 }
 
+function writeDataset(outputJsPath, outputJsonPath, data) {
+  const json = JSON.stringify(data, null, 2);
+  fs.writeFileSync(outputJsonPath, `${json}\n`, "utf8");
+  fs.writeFileSync(outputJsPath, `window.${WINDOW_VAR_NAME} = ${json};\n`, "utf8");
+}
+
+// The monthly publication can arrive after the market-only job has cached housing.
+// Keep the shared market timeline and all other observations intact.
+export function syncNbsSnapshot(rootDir) {
+  const outputJsPath = path.join(rootDir, DEFAULT_OUTPUT_FILENAME);
+  const outputJsonPath = outputJsPath.replace(/\.js$/, ".json");
+  const cached = readJsonIfExists(outputJsonPath);
+  const nbs = readJsonIfExists(path.join(rootDir, "house-price-data-nbs-70.json"));
+  const { sourceSeriesByAssetId } = buildChinaHousingAssets({}, nbs);
+  const data = structuredClone(cached);
+  const assets = data.assets.filter((asset) => asset.chinaSourceKey === "nbs70");
+  if (sourceSeriesByAssetId.size !== 70 || new Set(assets.map(asset => asset.id)).size !== 70) {
+    throw new Error("Expected 70 NBS cities in both snapshots.");
+  }
+  if (!data.dates.includes(nbs.dates.at(-1))) {
+    throw new Error("Latest NBS month is outside the multi-asset timeline.");
+  }
+  for (const asset of assets) {
+    const source = sourceSeriesByAssetId.get(asset.id);
+    const previous = data.values[asset.id];
+    if (!source?.has(nbs.dates.at(-1)) || previous.length !== data.dates.length ||
+        previous.some((value, i) => value !== null && !source.has(data.dates[i]))) {
+      throw new Error(`Incomplete NBS series for ${asset.id}`);
+    }
+    const series = data.dates.map(month => toRoundedNumber(source.get(month), 6));
+    data.values[asset.id] = series;
+    asset.availableRange = buildAvailableRange(series, data.dates);
+  }
+  if (JSON.stringify(data) === JSON.stringify(cached)) return false;
+  data.generatedAt = new Date().toISOString();
+  writeDataset(outputJsPath, outputJsonPath, data);
+  return true;
+}
+
 async function main() {
   const __filename = fileURLToPath(import.meta.url);
   const __dirname = path.dirname(__filename);
   const rootDir = path.resolve(__dirname, "..");
+  if (process.argv[2] === "--sync-nbs") {
+    console.log(syncNbsSnapshot(rootDir) ? "Updated NBS housing assets." : "NBS housing assets already current.");
+    return;
+  }
 
   const outputPathArg = process.argv[2] || path.resolve(rootDir, DEFAULT_OUTPUT_FILENAME);
   const outputJsPath = path.isAbsolute(outputPathArg)
@@ -1452,8 +1499,7 @@ async function main() {
 
   outputData.generatedAt = resolveGeneratedAt(outputData, previousOutputData);
 
-  fs.writeFileSync(outputJsonPath, `${JSON.stringify(outputData, null, 2)}\n`, "utf8");
-  fs.writeFileSync(outputJsPath, `window.${WINDOW_VAR_NAME} = ${JSON.stringify(outputData, null, 2)};\n`, "utf8");
+  writeDataset(outputJsPath, outputJsonPath, outputData);
 
   // eslint-disable-next-line no-console
   console.log(`Saved ${outputJsPath}`);
