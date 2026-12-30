@@ -25,7 +25,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="style.css?v=20261020-mobile" />
+    <link rel="stylesheet" href="style.css?v=20261230-annotations" />
     <script>
       window.__ECHARTS_LOAD_STATUS = "loading";
       window.__ECHARTS_LOAD_FAILURE_DETAIL = "";
@@ -70,7 +70,9 @@
     <script defer src="house-price-data.js?v=20261216-housing-november"></script>
     <script defer src="chart-axis-utils.js?v=20260416-visible-y-axis-tight-v2"></script>
     <script defer src="time-range-viewport-utils.js?v=20260719-expand-viewport"></script>
-    <script defer src="app.js?v=20261216-housing-november"></script>
+    <script defer src="chart-summary-export.js?v=20261230-chart"></script>
+    <script defer src="housing-analysis.js?v=20261230-annotations"></script>
+    <script defer src="app.js?v=20261230-annotations"></script>
     <script defer src="./mobile-ui.js?v=20261020-mobile"></script>
   </head>
   <body>
@@ -155,7 +157,7 @@
             <button id="chartTableBtn" class="analysis-btn sub" type="button" disabled>
               表格汇总（关闭）
             </button>
-            <p class="analysis-hint">当最新值较历史峰值回撤超过 10% 时可开启</p>
+            <p class="analysis-hint">当最新值较区间峰值回撤达到 10% 时可开启</p>
           </div>
 
           <div class="control-block actions">
@@ -213,6 +215,7 @@
                   <th>环比涨幅</th>
                   <th>同比涨幅</th>
                   <th>较峰值回撤</th>
+                  <th>跌回月份</th>
                 </tr>
               </thead>
               <tbody id="summaryBody"></tbody>

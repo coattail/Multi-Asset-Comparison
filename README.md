@@ -37,6 +37,12 @@
 
 ---
 
+### 房价图的累计跌幅与跌回月份
+
+累计跌幅按所选区间内的峰值与最新有效值计算。回撤达到 10% 时可开启标注。跌回月份从该数据源的完整历史中查找，取峰前首次升至当前水平时最接近的月份，可能早于当前区间。无匹配或未达阈值时显示横线。环比、同比也按最新观测月查找上月和上年同月，缺值时显示横线。
+
+单城视图在图内标注。多条走势并列时，宽屏在曲线末端标示跌幅与跌回月份，窄屏在图下按行排列。遮挡曲线的汇总表会移至图下。导出 PNG 时保留当前布局。
+
 ## 🚀 30 秒本地启动
 
 ```bash
@@ -81,7 +87,7 @@ node scripts/build-font-subset.mjs
 
 ## ⚙️ 自动化更新（GitHub Actions）
 
-- 统计局月更：`.github/workflows/auto-update-nbs-data.yml`（每月 6 日和 15 日各运行一次）
+- 统计局月更：`.github/workflows/auto-update-nbs-data.yml`（每月 6、15、20 日各检查一次）。校验通过后，使用 `node scripts/build-multi-asset-data.mjs --sync-nbs` 同步多资产页的 70 城数据，其他资产保持不变。
 - 多资产日更：`.github/workflows/auto-update-multi-asset-data.yml`
 
 两条流水线都会：
@@ -190,6 +196,8 @@ Multi-Asset-Dashboard/
 ├── multi-assets.html
 ├── style.css
 ├── app.js
+├── housing-analysis.js
+├── chart-summary-export.js
 ├── multi-assets.js
 ├── house-price-data.js
 ├── house-price-data-nbs-70.js

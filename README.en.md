@@ -29,6 +29,12 @@ No frontend build/bundling pipeline is required.
 
 ---
 
+### Housing drawdowns
+
+Drawdowns use the visible peak and last valid observation. At a decline of 10% or more, the chart can mark the month nearest the first upward crossing of that level before the peak. The search uses the full history of the corresponding source. A dash means no match or a decline below the threshold. Monthly and yearly changes use the previous calendar month and the same month last year.
+
+Single series use inline labels. Multiple series use aligned values beside their endpoints on wide screens and rows below the plot on narrow screens. PNG exports preserve these positions.
+
 ## 2. Performance & Reliability
 
 ### 2.1 Font Subset Strategy
@@ -58,7 +64,7 @@ Automatic fallbacks on failure:
 
 - Vanilla HTML / CSS / JavaScript
 - ECharts (chart rendering)
-- html2canvas (export)
+- ECharts and Canvas for housing PNG exports, with html2canvas available for multi-asset snapshots
 
 ### 3.2 Data Model
 
@@ -113,6 +119,8 @@ Multi-Asset-Dashboard/
 ├── multi-assets.html
 ├── style.css
 ├── app.js
+├── housing-analysis.js
+├── chart-summary-export.js
 ├── multi-assets.js
 ├── house-price-data.js
 ├── house-price-data-nbs-70.js
@@ -221,13 +229,14 @@ node scripts/build-font-subset.mjs
 
 File: `.github/workflows/auto-update-nbs-data.yml`
 
-Schedule: runs on the 6th and 15th of each month.
+Schedule: runs on the 6th, 15th and 20th of each month.
 
 Pipeline:
 
 1. Fetch latest NBS dataset
-2. Rebuild font subset automatically
-3. Commit & push only if dataset/subset changed
+2. Rebuild the font subset and validate the monthly series and browser snapshot
+3. Run `node scripts/build-multi-asset-data.mjs --sync-nbs` to sync the 70 series without changing other assets
+4. Commit and push only if the snapshots or font subset changed
 
 ### 8.2 Daily Multi-Asset Update
 

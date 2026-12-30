@@ -2046,3 +2046,51 @@ thead th {
   .table-wrap th:first-child, .table-wrap td:first-child { position: sticky; left: 0; background: var(--panel-strong); z-index: 1; }
   .timeline-zoom-track { min-height: 40px; }
 }
+
+/* Reserve real space for the summary when it would cover the plotted curves. */
+.chart-stage:has(.chart-stats-overlay.is-docked) {
+  background: #fbfeff;
+  border-radius: 14px;
+}
+body.theme-dark .chart-stage:has(.chart-stats-overlay.is-docked) { background: #09131b; }
+
+.chart-stats-overlay.is-docked {
+  position: static;
+  transform: none !important;
+  margin-inline: auto;
+  padding: 2px 8px 14px;
+  width: 100%;
+  max-width: 520px;
+  min-width: 0;
+}
+.chart-stats-overlay.is-docked table,
+.chart-stats-overlay.is-docked .chart-stats-title-main,
+.chart-stats-overlay.is-docked .chart-stats-title-sub {
+  width: 100%;
+  margin-left: 0;
+}
+.chart-stats-overlay.is-docked th,
+.chart-stats-overlay.is-docked td,
+.chart-stats-overlay.is-docked.is-cross-source td:first-child {
+  font-size: clamp(11px, 3.2vw, 15px);
+  padding: 4px 1px;
+  white-space: nowrap;
+}
+.chart-stats-overlay.is-docked th { padding: 1px; }
+.chart-stats-overlay.is-docked .chart-stats-note { font-size: 11px; margin-inline: 0; }
+.chart-stats-overlay.is-docked .chart-stats-source-tag { display: block; }
+.chart-stats-overlay.is-docked .chart-stats-city-main { color: var(--line-ink); }
+.chart-stats-overlay.is-docked .chart-stats-city-main::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--line-color);
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+.chart-stats-overlay.is-docked .chart-stats-title-main { margin-bottom: 3px; }
+.chart-stats-overlay.is-docked .chart-stats-title-sub { font-size: 12px; }
+.chart-stats-overlay.is-docked .chart-stats-title-base { margin-bottom: 6px; }
+.chart-stats-overlay .peak-date { font-size: 0.9em; }
