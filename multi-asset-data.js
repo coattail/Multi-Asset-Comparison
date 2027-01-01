@@ -1,5 +1,5 @@
 window.MULTI_ASSET_SOURCE_DATA = {
-  "generatedAt": "2026-12-31T03:52:35.717Z",
+  "generatedAt": "2027-01-01T04:00:55.150Z",
   "baseMonth": "2006-01",
   "dates": [
     "2006-01",
@@ -26872,7 +26872,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       7651.540039,
       7580.069824,
       7344.72998,
-      7331.439941
+      7265.609863
     ],
     "equity_nasdaq100": [
       1710.75,
@@ -27126,7 +27126,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       30408.5,
       28384.849609,
       27065.429688,
-      27555.183594
+      27264.361328
     ],
     "equity_csi300": [
       1009.6,
@@ -27380,7 +27380,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       4357.62,
       3985.5,
       4114.32,
-      3960.38
+      3985.8
     ],
     "equity_apple": [
       2.696786,
@@ -27634,7 +27634,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       333.019989,
       344.630005,
       354,
-      339.980011
+      337.329987
     ],
     "equity_microsoft": [
       28.15,
@@ -27888,7 +27888,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       512.900024,
       521.909973,
       487.200012,
-      462.170013
+      457.309998
     ],
     "equity_alphabet": [
       10.827327,
@@ -28142,7 +28142,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       344.079987,
       279.839996,
       295.160004,
-      282.049988
+      281.25
     ],
     "equity_amazon": [
       2.241,
@@ -28396,7 +28396,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       249.149994,
       240.350006,
       258.73999,
-      271.839996
+      270.019989
     ],
     "equity_nvidia": [
       0.374667,
@@ -28650,7 +28650,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       228.380005,
       204.639999,
       152.550003,
-      136.669998
+      134.850006
     ],
     "equity_meta": [
       null,
@@ -28904,7 +28904,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       725.179993,
       614.98999,
       633.469971,
-      705.190002
+      703.130005
     ],
     "equity_tesla": [
       null,
@@ -29158,7 +29158,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       354.809998,
       399.809998,
       413.730011,
-      387.540009
+      389.98999
     ]
   },
   "ohlcValues": {
@@ -30671,7 +30671,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       ],
       [
         7368.470215,
-        7331.439941,
+        7265.609863,
         6885.910156,
         7436.589844
       ]
@@ -32185,7 +32185,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       ],
       [
         27203.939453,
-        27555.183594,
+        27264.361328,
         25725.859375,
         28118.449219
       ]
@@ -33071,7 +33071,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
         3994.87,
         3898.5,
         3794.26,
-        4139.53
+        4139.52
       ],
       [
         3897.01,
@@ -33257,7 +33257,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
         4663.61,
         4695.33,
         4639.3,
-        4849.61
+        4849.6
       ],
       [
         4702.75,
@@ -33356,7 +33356,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
         4672.65
       ],
       [
-        4597.86,
+        4597.85,
         4222.6,
         3942.86,
         4623.43
@@ -33699,7 +33699,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       ],
       [
         4075.4,
-        3960.38,
+        3985.8,
         3886.8,
         4096.17
       ]
@@ -35213,7 +35213,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       ],
       [
         350.98999,
-        339.980011,
+        337.329987,
         323.200012,
         354.700012
       ]
@@ -36727,7 +36727,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       ],
       [
         484.299988,
-        462.170013,
+        457.309998,
         418.670013,
         484.799988
       ]
@@ -38241,7 +38241,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       ],
       [
         295.290009,
-        282.049988,
+        281.25,
         259,
         301.679993
       ]
@@ -39755,7 +39755,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       ],
       [
         254.199997,
-        271.839996,
+        270.019989,
         245.559998,
         275.600006
       ]
@@ -41269,7 +41269,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       ],
       [
         157.039993,
-        136.669998,
+        134.850006,
         118.25,
         159.979996
       ]
@@ -42403,7 +42403,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       ],
       [
         633.849976,
-        705.190002,
+        703.130005,
         622.450012,
         744.640015
       ]
@@ -43652,7 +43652,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       ],
       [
         417.75,
-        387.540009,
+        389.98999,
         343.600006,
         430.5
       ]
@@ -43686,8 +43686,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
     "metals": [
       "https://stooq.com/q/d/l/?s=xauusd&i=d",
       "https://stooq.com/q/d/l/?s=xagusd&i=d",
-      "https://www.statmuse.com/money/ask/monthly-gold-prices-in-2026",
-      "https://www.statmuse.com/money/ask/monthly-silver-prices-in-2026"
+      "https://www.statmuse.com/money/ask/monthly-gold-prices-in-2027",
+      "https://www.statmuse.com/money/ask/monthly-silver-prices-in-2027"
     ],
     "equities": [
       "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?period1=1136073600&period2=253402300799&interval=1d&events=history&includeAdjustedClose=true",
