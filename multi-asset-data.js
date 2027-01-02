@@ -1,5 +1,5 @@
 window.MULTI_ASSET_SOURCE_DATA = {
-  "generatedAt": "2027-01-01T04:00:55.150Z",
+  "generatedAt": "2027-01-02T03:41:42.180Z",
   "baseMonth": "2006-01",
   "dates": [
     "2006-01",
@@ -253,7 +253,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
     "2026-09",
     "2026-10",
     "2026-11",
-    "2026-12"
+    "2026-12",
+    "2027-01"
   ],
   "categories": [
     {
@@ -1590,9 +1591,9 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "categoryLabel": "贵金属",
       "subgroupKey": "metals",
       "subgroupLabel": "贵金属",
-      "source": "Stooq（缓存回退） + StatMuse（月度补充） + StatMuse（月度补充） + StatMuse（月度补充） + StatMuse（月度补充） + StatMuse（月度补充） + StatMuse（月度补充）",
+      "source": "Stooq（缓存回退） + StatMuse（月度补充） + StatMuse（月度补充） + StatMuse（月度补充） + StatMuse（月度补充） + StatMuse（月度补充） + StatMuse（月度补充） + StatMuse（月度补充）",
       "unit": "美元",
-      "availableRange": "2006-01:2026-12"
+      "availableRange": "2006-01:2027-01"
     },
     {
       "id": "metal_silver_spot_usd",
@@ -1602,9 +1603,9 @@ window.MULTI_ASSET_SOURCE_DATA = {
       "categoryLabel": "贵金属",
       "subgroupKey": "metals",
       "subgroupLabel": "贵金属",
-      "source": "Stooq（缓存回退） + StatMuse（月度补充） + StatMuse（月度补充） + StatMuse（月度补充） + StatMuse（月度补充） + StatMuse（月度补充） + StatMuse（月度补充）",
+      "source": "Stooq（缓存回退） + StatMuse（月度补充） + StatMuse（月度补充） + StatMuse（月度补充） + StatMuse（月度补充） + StatMuse（月度补充） + StatMuse（月度补充） + StatMuse（月度补充）",
       "unit": "美元",
-      "availableRange": "2006-01:2026-12"
+      "availableRange": "2006-01:2027-01"
     },
     {
       "id": "equity_sp500",
@@ -1980,6 +1981,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       160.432579,
       159.553496,
       158.674414,
+      null,
       null
     ],
     "cn_centaline_city_3": [
@@ -2234,6 +2236,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       321.072667,
       318.917817,
       315.901027,
+      null,
       null
     ],
     "cn_centaline_city_4": [
@@ -2488,6 +2491,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       300.098012,
       298.619697,
       297.141382,
+      null,
       null
     ],
     "cn_centaline_city_5": [
@@ -2742,6 +2746,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       275.661062,
       276.072496,
       272.781021,
+      null,
       null
     ],
     "cn_centaline_city_6": [
@@ -2996,6 +3001,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       245.587564,
       246.139446,
       246.139446,
+      null,
       null
     ],
     "cn_centaline_city_hk": [
@@ -3250,6 +3256,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       226.802663,
       225.782689,
       223.629409,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_110000": [
@@ -3504,6 +3511,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       251.948459,
       251.948459,
       250.940665,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_120000": [
@@ -3758,6 +3766,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       137.636778,
       136.948594,
       136.674697,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_130100": [
@@ -4012,6 +4021,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       111.673851,
       111.338829,
       110.893474,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_130200": [
@@ -4266,6 +4276,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       122.42264,
       121.688104,
       120.957975,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_130300": [
@@ -4520,6 +4531,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       110.082703,
       109.642372,
       109.313445,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_140100": [
@@ -4774,6 +4786,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       133.064219,
       132.798091,
       132.399697,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_150100": [
@@ -5028,6 +5041,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       105.144953,
       104.724373,
       104.514924,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_150200": [
@@ -5282,6 +5296,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       82.541071,
       81.963284,
       81.471504,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_210100": [
@@ -5536,6 +5551,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       165.834734,
       166.000569,
       165.502567,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_210200": [
@@ -5790,6 +5806,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       134.662056,
       134.662056,
       134.662056,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_210600": [
@@ -6044,6 +6061,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       107.85771,
       107.85771,
       107.641995,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_210700": [
@@ -6298,6 +6316,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       82.801293,
       82.718492,
       82.553055,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_220100": [
@@ -6552,6 +6571,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       125.134901,
       124.759496,
       124.634737,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_220200": [
@@ -6806,6 +6826,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       108.807514,
       108.372284,
       108.047167,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_230100": [
@@ -7060,6 +7081,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       140.003836,
       139.583824,
       139.165073,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_231000": [
@@ -7314,6 +7336,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       81.11439,
       81.033276,
       81.114309,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_310000": [
@@ -7568,6 +7591,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       213.619306,
       214.687403,
       215.331465,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_320100": [
@@ -7822,6 +7846,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       147.054755,
       147.054755,
       146.760645,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_320200": [
@@ -8076,6 +8101,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       192.179342,
       191.602804,
       191.602804,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_320300": [
@@ -8330,6 +8356,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       115.531361,
       116.109018,
       116.225127,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_321000": [
@@ -8584,6 +8611,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       113.746098,
       113.063621,
       112.498303,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_330100": [
@@ -8838,6 +8866,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       188.274764,
       187.70994,
       186.9591,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_330200": [
@@ -9092,6 +9121,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       133.696605,
       133.429212,
       133.028924,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_330300": [
@@ -9346,6 +9376,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       98.733856,
       98.437654,
       98.043903,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_330700": [
@@ -9600,6 +9631,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       108.957022,
       108.848065,
       108.630369,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_340100": [
@@ -9854,6 +9886,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       171.703853,
       172.047261,
       172.219308,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_340300": [
@@ -10108,6 +10141,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       160.513097,
       160.352584,
       160.192231,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_340800": [
@@ -10362,6 +10396,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       93.546611,
       93.359518,
       93.172799,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_350100": [
@@ -10616,6 +10651,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       133.143266,
       132.876979,
       132.478348,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_350200": [
@@ -10870,6 +10906,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       170.747131,
       170.064142,
       169.724014,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_350500": [
@@ -11124,6 +11161,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       99.642948,
       99.344019,
       98.847299,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_360100": [
@@ -11378,6 +11416,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       147.434073,
       146.844337,
       146.110115,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_360400": [
@@ -11632,6 +11671,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       151.509098,
       150.903062,
       150.601256,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_360700": [
@@ -11886,6 +11926,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       126.45048,
       126.197579,
       125.566591,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_370100": [
@@ -12140,6 +12181,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       123.621343,
       123.3741,
       123.250726,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_370200": [
@@ -12394,6 +12436,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       117.040309,
       116.689188,
       116.45581,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_370600": [
@@ -12648,6 +12691,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       127.000239,
       126.873239,
       126.619493,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_370800": [
@@ -12902,6 +12946,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       154.981996,
       154.207086,
       154.207086,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_410100": [
@@ -13156,6 +13201,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       137.193874,
       136.919486,
       136.782567,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_410300": [
@@ -13410,6 +13456,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       125.173535,
       124.29732,
       123.551536,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_410400": [
@@ -13664,6 +13711,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       116.070741,
       115.722529,
       115.375361,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_420100": [
@@ -13918,6 +13966,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       141.008355,
       140.58533,
       140.444745,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_420500": [
@@ -14172,6 +14221,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       110.603951,
       110.272139,
       109.610506,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_420600": [
@@ -14426,6 +14476,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       134.830559,
       134.560898,
       133.888094,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_430100": [
@@ -14680,6 +14731,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       188.859725,
       188.104286,
       187.728077,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_430600": [
@@ -14934,6 +14986,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       142.512677,
       141.942626,
       141.516798,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_430700": [
@@ -15188,6 +15241,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       114.593588,
       114.249807,
       114.021307,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_440100": [
@@ -15442,6 +15496,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       172.891604,
       173.237387,
       172.890912,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_440200": [
@@ -15696,6 +15751,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       99.79122,
       99.392055,
       98.994487,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_440300": [
@@ -15950,6 +16006,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       279.788493,
       280.068281,
       279.228076,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_440800": [
@@ -16204,6 +16261,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       138.701389,
       138.285285,
       137.455573,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_441300": [
@@ -16458,6 +16516,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       131.262065,
       131.130803,
       130.737411,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_450100": [
@@ -16712,6 +16771,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       141.035009,
       140.752939,
       140.189927,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_450300": [
@@ -16966,6 +17026,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       98.801077,
       98.603475,
       98.307665,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_450500": [
@@ -17220,6 +17281,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       105.090729,
       104.670366,
       104.147014,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_460100": [
@@ -17474,6 +17536,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       121.684086,
       121.075666,
       120.228136,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_460200": [
@@ -17728,6 +17791,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       179.852552,
       178.953289,
       178.237476,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_500000": [
@@ -17982,6 +18046,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       137.756918,
       137.894675,
       137.618886,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_510100": [
@@ -18236,6 +18301,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       160.333236,
       160.01257,
       159.37252,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_510500": [
@@ -18490,6 +18556,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       106.007015,
       105.582987,
       105.371821,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_511300": [
@@ -18744,6 +18811,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       109.102496,
       109.102496,
       108.993394,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_520100": [
@@ -18998,6 +19066,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       117.742023,
       117.153313,
       116.6847,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_520300": [
@@ -19252,6 +19321,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       162.551927,
       162.064271,
       161.578078,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_530100": [
@@ -19506,6 +19576,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       149.220196,
       148.623315,
       148.177445,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_532900": [
@@ -19760,6 +19831,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       111.394425,
       110.948847,
       110.616,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_610100": [
@@ -20014,6 +20086,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       124.097438,
       123.849243,
       123.353846,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_620100": [
@@ -20268,6 +20341,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       145.531355,
       144.803698,
       143.934876,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_630100": [
@@ -20522,6 +20596,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       170.427621,
       169.916338,
       169.576505,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_640100": [
@@ -20776,6 +20851,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       144.229346,
       143.652429,
       142.934167,
+      null,
       null
     ],
     "cn_nbs70_city_nbs_650100": [
@@ -21030,6 +21106,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       186.988375,
       186.801387,
       186.240983,
+      null,
       null
     ],
     "us_cs_atxrsa": [
@@ -21277,6 +21354,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       249.691119,
       249.468939,
       249.797908,
+      null,
       null,
       null,
       null,
@@ -21538,6 +21616,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       null,
       null,
       null,
+      null,
       null
     ],
     "us_cs_crxrsa": [
@@ -21785,6 +21864,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       286.856511,
       286.338585,
       286.325971,
+      null,
       null,
       null,
       null,
@@ -22046,6 +22126,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       null,
       null,
       null,
+      null,
       null
     ],
     "us_cs_cexrsa": [
@@ -22293,6 +22374,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       205.845931,
       205.625285,
       205.795717,
+      null,
       null,
       null,
       null,
@@ -22554,6 +22636,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       null,
       null,
       null,
+      null,
       null
     ],
     "us_cs_dnxrsa": [
@@ -22808,6 +22891,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       null,
       null,
       null,
+      null,
       null
     ],
     "us_cs_dexrsa": [
@@ -23054,6 +23138,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       199.900965,
       199.512281,
       199.529225,
+      null,
       null,
       null,
       null,
@@ -23316,6 +23401,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       null,
       null,
       null,
+      null,
       null
     ],
     "us_cs_lxxrsa": [
@@ -23563,6 +23649,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       444.703403,
       442.028573,
       442.042055,
+      null,
       null,
       null,
       null,
@@ -23824,6 +23911,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       null,
       null,
       null,
+      null,
       null
     ],
     "us_cs_mnxrsa": [
@@ -24071,6 +24159,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       249.471215,
       248.393421,
       248.291892,
+      null,
       null,
       null,
       null,
@@ -24332,6 +24421,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       null,
       null,
       null,
+      null,
       null
     ],
     "us_cs_phxrsa": [
@@ -24579,6 +24669,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       327.66666,
       326.658985,
       324.663684,
+      null,
       null,
       null,
       null,
@@ -24840,6 +24931,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       null,
       null,
       null,
+      null,
       null
     ],
     "us_cs_sdxrsa": [
@@ -25087,6 +25179,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       446.728817,
       444.293422,
       442.891261,
+      null,
       null,
       null,
       null,
@@ -25348,6 +25441,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       null,
       null,
       null,
+      null,
       null
     ],
     "us_cs_sexrsa": [
@@ -25595,6 +25689,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       390.183844,
       386.457703,
       384.398525,
+      null,
       null,
       null,
       null,
@@ -25856,6 +25951,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       null,
       null,
       null,
+      null,
       null
     ],
     "us_cs_wdxrsa": [
@@ -26103,6 +26199,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
       336.196499,
       335.803904,
       336.500353,
+      null,
       null,
       null,
       null,
@@ -26364,7 +26461,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
       4325.03,
       4182.29,
       3897.89,
-      3595.33
+      3595.33,
+      3575.88
     ],
     "metal_silver_spot_usd": [
       9.84,
@@ -26618,7 +26716,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
       64.13,
       61.15,
       49.77,
-      42.93
+      42.93,
+      42.27
     ],
     "equity_sp500": [
       1280.079956,
@@ -26872,7 +26971,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
       7651.540039,
       7580.069824,
       7344.72998,
-      7265.609863
+      7265.609863,
+      null
     ],
     "equity_nasdaq100": [
       1710.75,
@@ -27126,7 +27226,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
       30408.5,
       28384.849609,
       27065.429688,
-      27264.361328
+      27264.359375,
+      null
     ],
     "equity_csi300": [
       1009.6,
@@ -27380,7 +27481,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
       4357.62,
       3985.5,
       4114.32,
-      3985.8
+      3985.8,
+      null
     ],
     "equity_apple": [
       2.696786,
@@ -27634,7 +27736,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
       333.019989,
       344.630005,
       354,
-      337.329987
+      337.329987,
+      null
     ],
     "equity_microsoft": [
       28.15,
@@ -27888,7 +27991,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
       512.900024,
       521.909973,
       487.200012,
-      457.309998
+      457.309998,
+      null
     ],
     "equity_alphabet": [
       10.827327,
@@ -28142,7 +28246,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
       344.079987,
       279.839996,
       295.160004,
-      281.25
+      281.25,
+      null
     ],
     "equity_amazon": [
       2.241,
@@ -28396,7 +28501,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
       249.149994,
       240.350006,
       258.73999,
-      270.019989
+      270.019989,
+      null
     ],
     "equity_nvidia": [
       0.374667,
@@ -28650,7 +28756,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
       228.380005,
       204.639999,
       152.550003,
-      134.850006
+      134.850006,
+      null
     ],
     "equity_meta": [
       null,
@@ -28904,7 +29011,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
       725.179993,
       614.98999,
       633.469971,
-      703.130005
+      703.130005,
+      null
     ],
     "equity_tesla": [
       null,
@@ -29158,7 +29266,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
       354.809998,
       399.809998,
       413.730011,
-      389.98999
+      389.98999,
+      null
     ]
   },
   "ohlcValues": {
@@ -30674,7 +30783,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
         7265.609863,
         6885.910156,
         7436.589844
-      ]
+      ],
+      null
     ],
     "equity_nasdaq100": [
       [
@@ -32185,10 +32295,11 @@ window.MULTI_ASSET_SOURCE_DATA = {
       ],
       [
         27203.939453,
-        27264.361328,
+        27264.359375,
         25725.859375,
         28118.449219
-      ]
+      ],
+      null
     ],
     "equity_csi300": [
       [
@@ -33071,7 +33182,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
         3994.87,
         3898.5,
         3794.26,
-        4139.52
+        4139.53
       ],
       [
         3897.01,
@@ -33257,7 +33368,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
         4663.61,
         4695.33,
         4639.3,
-        4849.6
+        4849.61
       ],
       [
         4702.75,
@@ -33356,7 +33467,7 @@ window.MULTI_ASSET_SOURCE_DATA = {
         4672.65
       ],
       [
-        4597.85,
+        4597.86,
         4222.6,
         3942.86,
         4623.43
@@ -33702,7 +33813,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
         3985.8,
         3886.8,
         4096.17
-      ]
+      ],
+      null
     ],
     "equity_apple": [
       [
@@ -35216,7 +35328,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
         337.329987,
         323.200012,
         354.700012
-      ]
+      ],
+      null
     ],
     "equity_microsoft": [
       [
@@ -36730,7 +36843,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
         457.309998,
         418.670013,
         484.799988
-      ]
+      ],
+      null
     ],
     "equity_alphabet": [
       [
@@ -38244,7 +38358,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
         281.25,
         259,
         301.679993
-      ]
+      ],
+      null
     ],
     "equity_amazon": [
       [
@@ -39758,7 +39873,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
         270.019989,
         245.559998,
         275.600006
-      ]
+      ],
+      null
     ],
     "equity_nvidia": [
       [
@@ -41272,7 +41388,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
         134.850006,
         118.25,
         159.979996
-      ]
+      ],
+      null
     ],
     "equity_meta": [
       null,
@@ -42406,7 +42523,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
         703.130005,
         622.450012,
         744.640015
-      ]
+      ],
+      null
     ],
     "equity_tesla": [
       null,
@@ -43655,7 +43773,8 @@ window.MULTI_ASSET_SOURCE_DATA = {
         389.98999,
         343.600006,
         430.5
-      ]
+      ],
+      null
     ]
   },
   "sourceNotes": {
